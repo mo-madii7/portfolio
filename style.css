@@ -1731,3 +1731,8 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
   .pf-testi>.pf-casetoggle-wrap{margin-inline:max(48px, calc((100% - 1240px)/2))}
   .pf-testi-grid.pf-strip,.pf-partners-grid.pf-strip{width:100%;margin-inline:0;padding-inline:0;scroll-padding-inline:0}
 }
+
+/* v=2026-11-30b: desktop homepage — "Featured projects" heading and its link sit on the same page gutter as every other main section heading; the strip itself is untouched */
+@media (min-width:761px){
+  .pf-featured>.pf-feat-title,.pf-featured>.pf-feat-all{margin-inline:max(30px, calc((100% - 1240px)/2))!important}
+}
