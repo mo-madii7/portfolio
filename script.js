@@ -448,13 +448,13 @@ window.pfSetupTestiClamp();
       ["#pf-case-07", "images/JTHA57T2.jpg", "الصندوق: اليوم العالمي للإقلاع عن التدخين", "The Fund: World No Tobacco Day", ""],
       ["#pf-case-08", "images/OPT2CES4.jpg", "غلاف كتاب: بوابة نيكسارا", "Book cover: Nexara Gate", " pf-feat-wide"],
       ["#pf-case-08", "images/IPDBP5VW.jpg", "غلاف كتاب: وميض في نفق العمر", "Book cover: A Flash in Life's Tunnel", " pf-feat-wide"],
-      ["#pf-case-08", "images/uED76517F.png", "غلاف كتاب: ٧ دقائق قبل الرحيل", "Book cover: Seven Minutes Before Departure", " pf-feat-wide", "no-webp"]
+      ["#pf-case-08", "images/uED76517F.jpg", "غلاف كتاب: ٧ دقائق قبل الرحيل", "Book cover: Seven Minutes Before Departure", " pf-feat-wide"]
     ];
     extra.forEach(function (e) {
       var a = document.createElement("a");
       a.className = "pf-feat-card" + e[4];
       a.href = e[0];
-      var PF_IMG_W = {"images/3WY6PZNG.jpg":1200,"images/X5UN6OZS.jpg":1200,"images/KRPZPZEP.jpg":1200,"images/JTHA57T2.jpg":1200,"images/OPT2CES4.jpg":1600,"images/IPDBP5VW.jpg":1600};
+      var PF_IMG_W = {"images/3WY6PZNG.jpg":1200,"images/X5UN6OZS.jpg":1200,"images/KRPZPZEP.jpg":1200,"images/JTHA57T2.jpg":1200,"images/OPT2CES4.jpg":1600,"images/IPDBP5VW.jpg":1600,"images/uED76517F.jpg":1600};
       var pic = document.createElement("picture");
       var so = document.createElement("source");
       so.type = "image/webp";
