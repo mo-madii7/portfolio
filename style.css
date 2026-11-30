@@ -1736,3 +1736,6 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
 @media (min-width:761px){
   .pf-featured>.pf-feat-title,.pf-featured>.pf-feat-all{margin-inline:max(30px, calc((100% - 1240px)/2))!important}
 }
+
+/* v=2026-11-30c: contact icon row reads left to right in the order Email, Behance, LinkedIn, X, Facebook, Instagram, WhatsApp, on desktop and mobile (requested) */
+.pf-icons{direction:ltr}
