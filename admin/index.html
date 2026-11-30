@@ -144,6 +144,10 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
       <h2 class="dv-h2" style="margin-top:26px">رأي جديد</h2>
       <div class="hub-fields">
         <div><label class="dv-label" for="ts-name">اسم العميل</label><input class="dv-input" id="ts-name" type="text"></div>
+        <div><span class="dv-label">أيقونة العميل</span>
+          <label style="margin-inline-end:18px;cursor:pointer"><input type="radio" name="ts-gender" value="female"> أنثى</label>
+          <label style="cursor:pointer"><input type="radio" name="ts-gender" value="male"> ذكر</label>
+        </div>
         <div><label class="dv-label" for="ts-text">نص الرأي</label><textarea class="dv-textarea" id="ts-text" rows="3"></textarea></div>
         <details class="hub-en" id="ts-en-box"><summary>الترجمة الإنجليزية (بتتملى تلقائيًا — تقدر تراجعها وتعدّلها)</summary>
           <div class="hub-fields">
@@ -394,7 +398,8 @@ function renderTesti(){
   var el = $("ts-list");
   el.innerHTML = data.testimonials.map(function(t){
     var miss = (t.text_en||"").trim() ? "" : '<span class="hub-enmiss">الإنجليزي ناقص</span>';
-    return '<div class="hub-card"><div class="hub-row"><div><strong>'+esc(t.name)+'</strong>'+miss+'<div class="hub-muted">'+esc(t.text.slice(0,120))+(t.text.length>120?"…":"")+'</div></div>'+
+    var ghint = '<span class="hub-muted"> ('+(t.gender==="male"?"ذكر":"أنثى")+')</span>';
+    return '<div class="hub-card"><div class="hub-row"><div><strong>'+esc(t.name)+'</strong>'+ghint+miss+'<div class="hub-muted">'+esc(t.text.slice(0,120))+(t.text.length>120?"…":"")+'</div></div>'+
       '<span><button class="dv-btn dv-btn-line" data-ts-edit="'+esc(t.name)+'" type="button">عدّل</button> '+
       '<button class="dv-btn dv-btn-line" data-ts-del="'+esc(t.name)+'" type="button">امسح</button></span></div>'+
       '<div class="hub-fields" data-ts-form="'+esc(t.name)+'" hidden>'+
@@ -404,6 +409,9 @@ function renderTesti(){
       '<input class="dv-input" data-ts-name-en="'+esc(t.name)+'" type="text" dir="ltr" placeholder="Client name in English" value="'+esc(t.name_en||"")+'">'+
       '<textarea class="dv-textarea" data-ts-text-en="'+esc(t.name)+'" rows="3" dir="ltr" placeholder="English text">'+esc(t.text_en||"")+'</textarea>'+
       '<div class="dv-btn-row" style="margin:0"><button class="dv-btn dv-btn-line" data-ts-retrans="'+esc(t.name)+'" type="button">↻ ترجم تلقائيًا من الأول</button></div>'+
+      '<div><span class="dv-label">أيقونة العميل</span> '+
+      '<label style="margin-inline-end:18px;cursor:pointer"><input type="radio" name="tsg-'+esc(t.name)+'" value="female"'+((t.gender||"female")==="female"?" checked":"")+'> أنثى</label> '+
+      '<label style="cursor:pointer"><input type="radio" name="tsg-'+esc(t.name)+'" value="male"'+(t.gender==="male"?" checked":"")+'> ذكر</label></div>'+
       '<div class="dv-btn-row"><button class="dv-btn dv-btn-gold" data-ts-save="'+esc(t.name)+'" type="button">جهّز التعديل</button></div></div></div>';
   }).join("");
   el.querySelectorAll("[data-ts-edit]").forEach(function(b){ b.onclick = function(){
@@ -446,7 +454,9 @@ function renderTesti(){
       if(!confirm("الترجمة التلقائية ما كملتش — ممكن حصة اليوم تكون خلصت أو النت فصل.\n\nتجهّز التعديل كده؟ (الإنجليزي الناقص هيظهر فاضي في نسخة EN لحد ما تكمله بعدين)")) return;
     }
     if(nn===t.name && nt===t.text && nen===(t.name_en||"") && tet===(t.text_en||"")) return;
-    stage({op:"testi_edit", name:t.name, new_name:nn, text:nt, name_en:nen, text_en:tet}, "تعديل رأي");
+    var gf = el.querySelector('[data-ts-form="'+CSS.escape(n)+'"]');
+    var gEl = gf ? gf.querySelector('input[type="radio"]:checked') : null;
+    stage({op:"testi_edit", name:t.name, new_name:nn, text:nt, name_en:nen, text_en:tet, gender:gEl?gEl.value:(t.gender||"female")}, "تعديل رأي");
     t.name = nn; t.text = nt; t.name_en = nen; t.text_en = tet; renderTesti();
   };});
   el.querySelectorAll("[data-ts-del]").forEach(function(b){ b.onclick = function(){
@@ -767,6 +777,9 @@ $("ts-add").onclick = async function(){
   if (busy) return;
   var name = $("ts-name").value.trim(), text = $("ts-text").value.trim();
   if(!name || !text) return alert("الاسم ونص الرأي مطلوبين.");
+  var gEl = document.querySelector('input[name="ts-gender"]:checked');
+  if(!gEl) return alert("اختار أيقونة العميل: ذكر ولا أنثى؟");
+  var gender = gEl.value;
   busy = true;
   var needTr = !$("ts-name-en").value.trim() || !$("ts-text-en").value.trim();
   if (needTr) trStatus("بترجم تلقائيًا…");
@@ -783,9 +796,10 @@ $("ts-add").onclick = async function(){
   } else {
     $("ts-en-warn").hidden = true;
   }
-  stage({op:"testi_add", name:name, text:text, name_en:nameEn, text_en:textEn}, "رأي جديد");
-  data.testimonials.push({name:name, text:text, name_en:nameEn, text_en:textEn});
+  stage({op:"testi_add", name:name, text:text, name_en:nameEn, text_en:textEn, gender:gender}, "رأي جديد");
+  data.testimonials.push({name:name, text:text, name_en:nameEn, text_en:textEn, gender:gender});
   $("ts-name").value=$("ts-text").value=$("ts-name-en").value=$("ts-text-en").value="";
+  gEl.checked = false;
   renderTesti();
 };
 
