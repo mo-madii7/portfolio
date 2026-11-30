@@ -33,9 +33,8 @@
     '.pf-mgh:first-of-type{margin-top:8px;padding-top:0;border-top:0}',
     '.pf-mgch{flex:0 0 auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s}',
     '.pf-mgh[aria-expanded="true"] .pf-mgch{transform:rotate(-135deg)}',
-    '@media(max-width:640px){.pf-mgrid.pf-mgclosed{display:none}}',
-    '@media(min-width:641px){.pf-mgh{cursor:default}.pf-mgch{display:none}}',
-    '.pf-mrow{margin:16px 0 4px}',
+    '.pf-mgrid.pf-mgclosed{display:none}',
+        '.pf-mrow{margin:16px 0 4px}',
     '.pf-mhl{outline:2px solid #f6c434;box-shadow:0 0 0 6px rgba(246,196,52,.18);transition:box-shadow .3s}',
     '.pf-scard[data-mk]{cursor:pointer}',
     '@media(min-width:641px){.pf-mpanel{padding-inline:max(48px,calc((100% - 1240px)/2));box-sizing:border-box;margin:22px 0 30px}.pf-mgrid{grid-template-columns:repeat(2,1fr);gap:16px}.pf-mcard{padding:20px}.pf-mh{font-size:24px}.pf-mp{max-width:46em}}',
@@ -75,24 +74,21 @@
       g.appendChild(cc);
     });
     head.addEventListener("click", function () {
-      if (!MQ.matches) return;
       var open = head.getAttribute("aria-expanded") === "true";
       head.setAttribute("aria-expanded", open ? "false" : "true");
       g.classList.toggle("pf-mgclosed", open);
     });
     w.appendChild(head); w.appendChild(g);
   }
-  var MQ = window.matchMedia("(max-width: 640px)");
   function foldDefaults() {
     var heads = panel.querySelectorAll(".pf-mgh");
     for (var i = 0; i < heads.length; i++) {
       var h = heads[i], g = document.getElementById(h.getAttribute("aria-controls"));
-      var open = !MQ.matches || i === 0;
+      var open = i === 0;
       h.setAttribute("aria-expanded", open ? "true" : "false");
       if (g) g.classList.toggle("pf-mgclosed", !open);
     }
   }
-  if (MQ.addEventListener) MQ.addEventListener("change", foldDefaults); else if (MQ.addListener) MQ.addListener(foldDefaults);
   function quoteBtn() {
     var a = mk("a", "pf-mbtn", "اطلب عرض سعر", "Request a quote"); a.href = "quote/"; a.removeAttribute("target"); a.removeAttribute("rel");
     var r = mk("div", "pf-mrow"); r.appendChild(a); return r;
