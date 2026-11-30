@@ -447,7 +447,8 @@ window.pfSetupTestiClamp();
       ["#pf-case-07", "images/KRPZPZEP.jpg", "الهلال الأحمر: ورشة الخيام", "Red Crescent: Tent Workshop", ""],
       ["#pf-case-07", "images/JTHA57T2.jpg", "الصندوق: اليوم العالمي للإقلاع عن التدخين", "The Fund: World No Tobacco Day", ""],
       ["#pf-case-08", "images/OPT2CES4.jpg", "غلاف كتاب: بوابة نيكسارا", "Book cover: Nexara Gate", " pf-feat-wide"],
-      ["#pf-case-08", "images/IPDBP5VW.jpg", "غلاف كتاب: وميض في نفق العمر", "Book cover: A Flash in Life's Tunnel", " pf-feat-wide"]
+      ["#pf-case-08", "images/IPDBP5VW.jpg", "غلاف كتاب: وميض في نفق العمر", "Book cover: A Flash in Life's Tunnel", " pf-feat-wide"],
+      ["#pf-case-08", "images/uED76517F.png", "غلاف كتاب: ٧ دقائق قبل الرحيل", "Book cover: Seven Minutes Before Departure", " pf-feat-wide", "no-webp"]
     ];
     extra.forEach(function (e) {
       var a = document.createElement("a");
@@ -462,7 +463,7 @@ window.pfSetupTestiClamp();
       so.sizes = "(max-width:480px) 150px, 210px";
       var im = document.createElement("img");
       im.src = e[1]; im.alt = e[2]; im.loading = "lazy";
-      pic.appendChild(so); pic.appendChild(im);
+      if (e[5] !== "no-webp") pic.appendChild(so); pic.appendChild(im);
       var sp = document.createElement("span");
       sp.setAttribute("data-en", e[3]); sp.textContent = e[2];
       a.appendChild(pic); a.appendChild(sp);
