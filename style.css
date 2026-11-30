@@ -1723,3 +1723,11 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
   .pf-vid>.pf-contact-kicker,.pf-vid>.pf-vid-title{margin-inline:18px}
   .pf-vid .pf-vidgroup-toggle{box-sizing:border-box;width:100%;padding-inline:18px}
 }
+
+/* v=2026-11-30a: client feedback + success partners strips run full-bleed on desktop, like the montage strips; headings and the see-more toggle keep the page gutter (approved) */
+@media (min-width:761px){
+  .pf-testi,.pf-partners{padding-inline:0}
+  .pf-testi>.pf-contact-title,.pf-partners>.pf-contact-title,
+  .pf-testi>.pf-casetoggle-wrap{margin-inline:max(48px, calc((100% - 1240px)/2))}
+  .pf-testi-grid.pf-strip,.pf-partners-grid.pf-strip{width:100%;margin-inline:0;padding-inline:0;scroll-padding-inline:0}
+}
