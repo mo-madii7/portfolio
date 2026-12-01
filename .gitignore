@@ -1,0 +1,16 @@
+# Secrets and environment files - never commit these
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+secrets.*
+credentials.*
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+
+# Dependencies / build output
+node_modules/
+dist/
