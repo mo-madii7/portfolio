@@ -153,13 +153,19 @@
   var box = document.createElement("div");
   box.className = "pf-shapes"; box.setAttribute("aria-hidden", "true");
   function sizeBox() {
+    /* measure content WITHOUT the layer: the layer itself extends scrollHeight,
+       so measuring with it in place locks in a stale taller value (extra scroll
+       space below the footer). Zero it, measure the true content height, restore. */
+    box.style.height = "0px";
     var h = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
     box.style.height = h + "px";
   }
   document.body.appendChild(box);
   sizeBox();
+  window.addEventListener("load", sizeBox);
   window.addEventListener("resize", sizeBox);
-  setInterval(sizeBox, 4000); // SPA view switches change page height without a resize
+  window.addEventListener("hashchange", function () { sizeBox(); setTimeout(sizeBox, 300); setTimeout(sizeBox, 1200); });
+  setInterval(sizeBox, 4000); // SPA view switches and lazy content change page height without a resize
 
   var H = Math.max(document.documentElement.scrollHeight, 1200);
   var count = mobile
