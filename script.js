@@ -712,6 +712,8 @@ window.pfSetupTestiClamp();
       if (/ipn\.eg/i.test(h)) return window.pfTrack("instapay");
     }
     if (t.closest("#pf-cv-btn")) return window.pfTrack("cv-open");
+    var ab = t.closest(".pf-article-btn");
+    if (ab) { var par = ab.closest(".pf-article"); var arts = document.querySelectorAll(".pf-article"); var ai = Array.prototype.indexOf.call(arts, par); if (ai > -1) window.pfTrack("article-open-" + (ai + 1)); return; }
     var nv = t.closest(".pf-novel");
     if (nv) {
       if (!nv.classList.contains("on")) { var all = document.querySelectorAll(".pf-novel"); window.pfTrack("novel-open-" + (Array.prototype.indexOf.call(all, nv) + 1)); }
@@ -774,6 +776,9 @@ window.pfSetupTestiClamp();
     nv.parentNode.insertBefore(cell, nv); cell.appendChild(nv);
     make("novel-" + (i + 1), "novel-open-" + (i + 1), cell);
   });
+  Array.prototype.forEach.call(document.querySelectorAll(".pf-article"), function (ar, i) {
+    make("article-" + (i + 1), "article-open-" + (i + 1), ar);
+  });
   /* videos and reels: strip under each card (clones of the loop share the original's counts); the eye counts plays (first play per page load) */
   var playLabel = "عدد مرات التشغيل / Plays";
   function vkey(card, kind) {
@@ -823,7 +828,7 @@ window.pfSetupTestiClamp();
   /* opens/plays: counted by the likes service (live within seconds); one count per browser per item per 24h */
   window.pfCountView = function (name) {
     var key = null, m;
-    if ((m = /^work-open-(.+)$/.exec(name))) key = "work-" + m[1]; else if ((m = /^novel-open-(\d+)$/.exec(name))) key = "novel-" + m[1]; else if ((m = /^play-(.+)$/.exec(name))) key = m[1];
+    if ((m = /^work-open-(.+)$/.exec(name))) key = "work-" + m[1]; else if ((m = /^novel-open-(\d+)$/.exec(name))) key = "novel-" + m[1]; else if ((m = /^article-open-(\d+)$/.exec(name))) key = "article-" + m[1]; else if ((m = /^play-(.+)$/.exec(name))) key = m[1];
     if (!key || !S[key] || !LIKES_API || (window.pfSeen && window.pfSeen(key))) return;
     fetch(LIKES_API + "/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item: key }) })
       .then(function (r) { if (!r.ok) throw new Error("v"); return r.json(); })
@@ -851,7 +856,7 @@ window.pfSetupTestiClamp();
   var uniq = Object.keys(S);
   for (var ci = 0; ci < uniq.length; ci += 15) (function (chunk) { /* the service answers up to 20 keys per request */
     fetch(LIKES_API + "/counts?items=" + encodeURIComponent(chunk.join(",")), { headers: auth(saved) }).then(function (r) { if (!r.ok) throw new Error("c"); return r.json(); }).then(function (d) {
-      chunk.forEach(function (k) { if (d.views && typeof d.views[k] === "number") { S[k].opens = d.views[k]; paint(k); } if (typeof d.counts[k] === "number") { S[k].likes = d.counts[k]; S[k].liked = (d.mine || []).indexOf(k) > -1; paint(k); } });
+      chunk.forEach(function (k) { S[k].opens = (d.views && typeof d.views[k] === "number") ? d.views[k] : 0; S[k].likes = (d.counts && typeof d.counts[k] === "number") ? d.counts[k] : 0; S[k].liked = (d.mine || []).indexOf(k) > -1; paint(k); });
     }).catch(function () {});
   })(uniq.slice(ci, ci + 15));
   document.addEventListener("click", function (e) {
@@ -998,7 +1003,7 @@ window.pfSetupTestiClamp();
   }
 
   /* Global site search: works, novels, services, videos, sections */
-  var KINDS = { work: ["عمل", "Work"], novel: ["رواية", "Novel"], service: ["خدمة", "Service"], video: ["فيديو", "Video"], section: ["قسم", "Section"] };
+  var KINDS = { work: ["عمل", "Work"], novel: ["رواية", "Novel"], service: ["خدمة", "Service"], video: ["فيديو", "Video"], section: ["قسم", "Section"], article: ["مقال", "Article"] };
   var index = [];
   function push(kind, hash, el, sub) {
     if (!el || el.closest("[data-clone]")) return;
@@ -1008,6 +1013,7 @@ window.pfSetupTestiClamp();
   document.querySelectorAll(".pf-novel").forEach(function (n) { push("novel", "#pf-novels", n.querySelector(".pf-novel-name"), null); });
   document.querySelectorAll(".pf-scard").forEach(function (c) { push("service", "#services", c.querySelector(".pf-scard-name"), c.querySelector(".pf-scard-detail")); });
   document.querySelectorAll(".pf-vid-card").forEach(function (v) { push("video", "#videos", v.querySelector(".pf-vid-client"), v.querySelector(".pf-vid-kind")); });
+  document.querySelectorAll(".pf-article").forEach(function (a) { push("article", "#pf-articles", a.querySelector(".pf-article-title"), a.querySelector(".pf-article-excerpt")); });
   [["#pf-novels"], ["#pf-about"], ["#pf-testi"], ["#pf-partners"], ["#pf-contact"], ["#pf-articles"], ["#pf-brief"], ["#pf-receive"]].forEach(function (p) {
     var sec = document.querySelector(p[0]); if (!sec) return;
     push("section", p[0], sec.querySelector(".pf-contact-title, .pf-contact-kicker, h2, h3"), null);

@@ -1558,6 +1558,11 @@ html:not([data-view="about"]) #pf-novels,html:not([data-view="about"]) #pf-artic
 .pf-novel.on .pf-novel-reveal{opacity:1;visibility:visible}
 .pf-novel:focus-visible{outline:2px solid #d9a441;outline-offset:2px}
 .pf-articles-soon{margin:14px 0 10px;border:1px dashed rgb(214 178 90/.45);border-radius:16px;padding:26px 18px;text-align:center;color:#cfc8bb}
+.pf-article{margin:16px 0 10px;border:1px solid rgb(214 178 90/.25);border-radius:18px;background:#0d0b0a;padding:22px 20px 20px}
+.pf-article-meta{margin:0 0 8px;color:#9d9484;font-size:13px}
+.pf-article-title{margin:0 0 12px;color:#efe6d2;font-size:21px;line-height:1.7;font-weight:800}
+.pf-article-excerpt{margin:0 0 10px;color:#cfc8bb;line-height:2;font-size:15px}
+.pf-article-btn{display:inline-block;margin-top:8px;text-decoration:none}
 .pf-views{text-align:center;color:#9d9484;font-size:12.5px;padding:10px 18px 26px}
 .pf-views bdi{color:#cfc8bb;font-weight:700}
 
