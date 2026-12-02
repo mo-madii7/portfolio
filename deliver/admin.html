@@ -80,6 +80,22 @@
       <div class="da-result-line"><span class="da-result-label">الرابط</span>
         <span class="da-mono" id="da-out-link" style="font-size:12px;letter-spacing:0"></span>
         <button class="dv-btn dv-btn-line dv-btn-sm" id="da-copy-link">نسخ الرابط</button></div>
+      <div class="da-result-line" style="align-items:flex-start"><span class="da-result-label">رسالة للعميل</span>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
+          <select class="dv-input" id="da-brief-pick"><option value="">اختار بريف العميل عشان وسيلة التواصل تتملّى لوحدها…</option></select>
+          <div class="dv-btn-row" id="da-msg-ver" style="margin:0">
+            <button type="button" class="dv-btn dv-btn-line dv-btn-sm" data-v="m">ذكر</button>
+            <button type="button" class="dv-btn dv-btn-line dv-btn-sm" data-v="f">أنثى</button>
+            <button type="button" class="dv-btn dv-btn-line dv-btn-sm" data-v="en">English</button>
+          </div>
+          <input class="dv-input" id="da-msg-contact" type="text" placeholder="رقم واتساب أو إيميل العميل" dir="rtl">
+          <textarea class="dv-textarea" id="da-msg-text" rows="8"></textarea>
+          <div class="dv-btn-row" style="margin-top:2px">
+            <button class="dv-btn dv-btn-gold dv-btn-sm" id="da-send-wa" type="button">فتح واتساب بالرسالة</button>
+            <button class="dv-btn dv-btn-line dv-btn-sm" id="da-send-mail" type="button">فتح الإيميل بالرسالة</button>
+          </div>
+          <p class="dv-hint" style="margin:0">مفيش حاجة بتتبعت لوحدها: الزرار بيفتح واتساب أو الإيميل عندك بالرسالة جاهزة، وإنت اللي بتبعت. اختار النسخة الأول (بتتخمّن من اسم العميل)، وبعدين عدّل النص براحتك — تغيير النسخة بيرجّع النص الأصلي بتاعها.</p>
+        </div></div>
       <p class="da-meta">الكود بيظهر مرة واحدة هنا بس. لو اتنسى، اعمل تسليمة جديدة.</p>
     </section>
 
@@ -603,6 +619,114 @@
     $("da-create-err").hidden = false;
   }
 
+  function durText(h) {
+    if (h === 24) return "٢٤ ساعة";
+    if (h === 48) return "٤٨ ساعة";
+    if (h === 72) return "٣ أيام";
+    if (h === 168) return "أسبوع";
+    return h + " ساعة";
+  }
+  function waNumber(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (/^00\d{9,15}$/.test(d)) d = d.slice(2);
+    else if (/^01\d{9}$/.test(d)) d = "20" + d.slice(1);
+    return /^\d{10,15}$/.test(d) ? d : "";
+  }
+  function paintMsgButtons() {
+    var c = $("da-msg-contact").value.trim();
+    $("da-send-wa").disabled = !waNumber(c);
+    $("da-send-mail").disabled = !/^\S+@\S+\.\S+$/.test(c);
+  }
+  function fillBriefPick(rows, client) {
+    var sel = $("da-brief-pick");
+    sel.innerHTML = "";
+    sel.appendChild(new Option("اختار بريف العميل عشان وسيلة التواصل تتملّى لوحدها…", ""));
+    var best = "";
+    rows.forEach(function (b) {
+      var f = b.fields || {};
+      var name = f["الاسم"] || "(بدون اسم)";
+      var contact = f["وسيلة التواصل"] || "";
+      var label = name + (contact ? " — " + contact : "");
+      var o = new Option(label.slice(0, 90), contact);
+      o.setAttribute("data-name", name);
+      sel.appendChild(o);
+      if (client && name.trim() && name.trim() === client.trim()) best = contact;
+    });
+    if (best) { sel.value = best; $("da-msg-contact").value = best; }
+    paintMsgButtons();
+  }
+  var FEMALE_NAMES = ["حنان", "فاطمة", "مريم", "سارة", "دعاء", "إيمان", "هدى", "نورهان", "أمنية", "ياسمين", "منى", "هبة", "رنا", "سلمى", "آية", "ملك", "جنى", "حبيبة", "زينب", "نور"];
+  function guessVersion(client) {
+    var n = String(client || "").trim();
+    if (!/[؀-ۿ]/.test(n)) return "en";
+    var first = n.split(/\s+/)[0];
+    if (/ة$/.test(first) || FEMALE_NAMES.indexOf(first) !== -1) return "f";
+    return "m";
+  }
+  function msgTemplate(v, client, project, code) {
+    if (v === "en") {
+      return "Hi " + client + ", your work \u201C" + project + "\u201D is ready ✨\n" +
+        "\n" +
+        "You can pick it up here:\n" +
+        "https://mo-madii7.github.io/portfolio/deliver/\n" +
+        "\n" +
+        "Delivery code: " + code + "\n" +
+        "\n" +
+        "After entering the code, you'll find the story behind the design, and you can preview the images and download the original files in full quality.\n" +
+        "\n" +
+        "Please download the files before the expiry time shown on the page. If you have any notes or edits, send them to me from the same page or here.\n" +
+        "\n" +
+        "Thank you for your trust, and I look forward to your feedback ❤️";
+    }
+    var fem = v === "f";
+    return "أهلًا " + client + "، شغلك «" + project + "» جاهز ✨\n" +
+      "\n" +
+      (fem ? "تقدري تستلميه من هنا:\n" : "تقدر تستلمه من هنا:\n") +
+      "https://mo-madii7.github.io/portfolio/deliver/\n" +
+      "\n" +
+      "كود التسليم: " + code + "\n" +
+      "\n" +
+      (fem
+        ? "بعد إدخال الكود هتلاقي شرح فكرة التصميم، وتقدري تعاينِي الصور وتحمّلي الملفات الأصلية بجودتها الكاملة.\n"
+        : "بعد إدخال الكود هتلاقي شرح فكرة التصميم، وتقدر تعاين الصور وتحمّل الملفات الأصلية بجودتها الكاملة.\n") +
+      "\n" +
+      (fem
+        ? "يُفضّل تحميل الملفات قبل انتهاء المدة الظاهرة في الصفحة. ولو عندك أي ملاحظة أو تعديل، ابعتيهالي من نفس الصفحة أو هنا.\n"
+        : "يُفضّل تحميل الملفات قبل انتهاء المدة الظاهرة في الصفحة. ولو عندك أي ملاحظة أو تعديل، ابعتهالي من نفس الصفحة أو هنا.\n") +
+      "\n" +
+      "شكرًا لثقتك، ومستني رأيك في الشغل ❤️";
+  }
+  function paintVerBtns(v) {
+    Array.prototype.forEach.call(document.querySelectorAll("#da-msg-ver .dv-btn"), function (b) {
+      b.className = "dv-btn dv-btn-sm " + (b.getAttribute("data-v") === v ? "dv-btn-gold" : "dv-btn-line");
+    });
+  }
+  function setupClientMsg(client, project, h, code, link) {
+    var ver = guessVersion(client);
+    function renderMsg() { var t = $("da-msg-text"); t.value = msgTemplate(ver, client, project, code); t.dir = ver === "en" ? "ltr" : "rtl"; paintVerBtns(ver); }
+    renderMsg();
+    document.getElementById("da-msg-ver").addEventListener("click", function (e) {
+      var b = e.target.closest(".dv-btn"); if (!b) return;
+      ver = b.getAttribute("data-v");
+      renderMsg();
+    });
+    var load = window.__mockBriefs
+      ? Promise.resolve(window.__mockBriefs)
+      : fetch(API + "/api/admin/briefs", { headers: headers() }).then(function (r) { return r.json(); }).then(function (j) { return j.briefs || []; });
+    load.then(function (rows) { fillBriefPick(rows, client); })
+      .catch(function () { fillBriefPick([], client); });
+    $("da-brief-pick").onchange = function () { $("da-msg-contact").value = $("da-brief-pick").value; paintMsgButtons(); };
+    $("da-msg-contact").oninput = paintMsgButtons;
+    paintMsgButtons();
+    $("da-send-wa").onclick = function () {
+      var n = waNumber($("da-msg-contact").value);
+      if (n) window.open("https://wa.me/" + n + "?text=" + encodeURIComponent($("da-msg-text").value), "_blank");
+    };
+    $("da-send-mail").onclick = function () {
+      var c = $("da-msg-contact").value.trim();
+      window.open("mailto:" + encodeURIComponent(c) + "?subject=" + encodeURIComponent("تسليمة «" + project + "»") + "&body=" + encodeURIComponent($("da-msg-text").value), "_blank");
+    };
+  }
   $("da-create").addEventListener("click", function () {
     $("da-create-err").hidden = true;
     var client = $("da-client").value.trim();
@@ -645,6 +769,7 @@
       $("da-out-link").textContent = link;
       $("da-copy-code").onclick = function () { navigator.clipboard.writeText(created.code); };
       $("da-copy-link").onclick = function () { navigator.clipboard.writeText(link); };
+      setupClientMsg(client, project, hours, created.code, link);
       refresh();
     }).catch(function (e) {
       createError("حصلت مشكلة: " + e.message);
