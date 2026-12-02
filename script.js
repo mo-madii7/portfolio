@@ -314,7 +314,6 @@ window.pfSetupTestiClamp();
     }).then(function (j) {
       if (!j || !j.ok) throw new Error("bad");
       status.textContent = m.ok; status.className = "pf-bf-status ok"; if (window.pfTrack) window.pfTrack("brief-sent"); form.reset(); syncCat();
-      emailNow(j.id || null, false);
     }).catch(function () {
       if (wtimer) clearTimeout(wtimer);
       emailNow(null, true);

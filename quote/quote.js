@@ -127,7 +127,7 @@
       .then(function (r) {
         if (r.s === 429) { showErr(T("طلبات كتير. جرّب تاني بعد ساعة.", "Too many requests. Try again in an hour.")); return; }
         if (r.s !== 200) { showErr(T("حصلت مشكلة. راجع البيانات وجرّب تاني.", "Something went wrong. Check the details and try again.")); return; }
-        last = r.j; showDone(r.j); mail(r.j, f);
+        last = r.j; showDone(r.j);
         if (r.j.status === "quote") download(r.j.quote, en() ? "en" : "ar").catch(function () {});
       })
       .catch(function () { showErr(T("حصلت مشكلة في الاتصال. جرّب تاني.", "Connection problem. Try again.")); })

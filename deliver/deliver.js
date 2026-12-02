@@ -413,22 +413,6 @@
       renderNotes(notesCache);
       $("dv-note-body").value = "";
       noteMsg("اتبعتت. شكرًا، محمد هيشوفها.", "Sent. Thank you, Mohamad will see it.", false);
-      try {
-        fetch("https://formsubmit.co/ajax/mohamad.madih.20@gmail.com", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({
-            _subject: "ملاحظة جديدة على تسليمة: " + res.project,
-            _template: "table",
-            _captcha: "false",
-            "العميل": res.client,
-            "المشروع": res.project,
-            "النوع": (KIND_L[res.kind] || KIND_L.note)[0],
-            "الاسم": res.name || "-",
-            "الرسالة": res.body
-          })
-        }).catch(function () {});
-      } catch (x) {}
     }).catch(function () {
       noteMsg("حصلت مشكلة في الإرسال. جرب تاني.", "Could not send. Try again.", true);
     }).finally(function () { btn.disabled = false; });
