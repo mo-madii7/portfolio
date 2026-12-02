@@ -270,53 +270,28 @@ window.pfSetupTestiClamp();
     data.append("_template", "table");
     data.append("_captcha", "false");
     data.append("_subject", (en ? "New brief: " : "بريف جديد من الموقع: ") + sel.options[sel.selectedIndex].text + " — " + (data.get("الاسم") || ""));
-    function emailNow(id, showOk) {
-      var ctrl = null, timer = null;
-      try {
-        if (window.AbortController) {
-          ctrl = new AbortController();
-          timer = setTimeout(function () { ctrl.abort(); }, 12000);
-        }
-      } catch (e) {}
-      fetch("https://formsubmit.co/ajax/mohamad.madih.20@gmail.com", {
-        method: "POST",
-        headers: { "Accept": "application/json" },
-        body: data,
-        signal: ctrl ? ctrl.signal : undefined
-      }).then(function (r) {
-        if (timer) clearTimeout(timer);
-        if (!r.ok) throw new Error("bad");
-        return r.json();
-      }).then(function () {
-        if (id) { try { fetch("https://portfolio-deliver.mohamad-madih-20.workers.dev/api/brief-emailed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id }) }); } catch (e) {} }
-        if (showOk) { status.textContent = m.ok; status.className = "pf-bf-status ok"; if (window.pfTrack) window.pfTrack("brief-sent"); form.reset(); syncCat(); }
-      }).catch(function () {
-        if (timer) clearTimeout(timer);
-        classicPost(data);
-      });
-    }
-    var wctrl = null, wtimer = null;
+    var ctrl = null, timer = null;
     try {
       if (window.AbortController) {
-        wctrl = new AbortController();
-        wtimer = setTimeout(function () { wctrl.abort(); }, 8000);
+        ctrl = new AbortController();
+        timer = setTimeout(function () { ctrl.abort(); }, 12000);
       }
     } catch (e) {}
-    fetch("https://portfolio-deliver.mohamad-madih-20.workers.dev/api/brief", {
+    fetch("https://formsubmit.co/ajax/mohamad.madih.20@gmail.com", {
       method: "POST",
+      headers: { "Accept": "application/json" },
       body: data,
-      signal: wctrl ? wctrl.signal : undefined
+      signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
-      if (wtimer) clearTimeout(wtimer);
+      if (timer) clearTimeout(timer);
       if (!r.ok) throw new Error("bad");
       return r.json();
-    }).then(function (j) {
-      if (!j || !j.ok) throw new Error("bad");
-      status.textContent = m.ok; status.className = "pf-bf-status ok"; if (window.pfTrack) window.pfTrack("brief-sent"); form.reset(); syncCat();
-      emailNow(j.id || null, false);
+    }).then(function () {
+      status.textContent = m.ok; status.className = "pf-bf-status ok"; if (window.pfTrack) window.pfTrack("brief-sent");
+      form.reset(); syncCat();
     }).catch(function () {
-      if (wtimer) clearTimeout(wtimer);
-      emailNow(null, true);
+      if (timer) clearTimeout(timer);
+      classicPost(data);
     });
   });
 })();
