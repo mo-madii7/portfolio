@@ -97,12 +97,16 @@
   }
   .pf-hero-ring { animation: pfRingFloat 7s ease-in-out infinite alternate, pfRingPulse 4.5s ease-in-out infinite; }
 
-  /* section titles: continuous gold shimmer (same base look, moving shine) */
-  @keyframes pfTitleShine { from { background-position: 0% 0; } to { background-position: 250% 0; } }
+  /* section titles: slow gold shimmer - gentle sweep, then a long rest on the static look */
+  @keyframes pfTitleShine {
+    0%   { background-position: 0% 0; }
+    42%  { background-position: 250% 0; }
+    100% { background-position: 250% 0; }
+  }
   .pf-contact-title {
     background-image: linear-gradient(95deg,#f2ede4 30%,#ffe9b0 48%,#ffc766 62%,#ff7a18)!important;
     background-size: 250% 100%!important;
-    animation: pfTitleShine 6s linear infinite;
+    animation: pfTitleShine 21s ease-in-out infinite;
   }
 
   /* nav links: animated gold underline */
@@ -147,9 +151,10 @@
 /* floating 3D shapes v3: per-section background layer, behind content, constant drift,
    fade in/out + depth-of-field blur as you scroll (JS-created, reduced-motion: none) */
 @media (prefers-reduced-motion: no-preference) {
-  .pf-hero,.pf-services,.pf-featured,.pf-testi,.pf-partners,.pf-novels,.pf-articles,.pf-about,.pf-contact,.pf-bookrow { position: relative; }
-  .pf-hero > *,.pf-services > *,.pf-featured > *,.pf-testi > *,.pf-partners > *,.pf-novels > *,.pf-articles > *,.pf-about > *,.pf-contact > *,.pf-bookrow > * { position: relative; z-index: 1; }
-  .pf-shapes { position: absolute!important; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  /* one page-wide layer: section backgrounds paint below it, all section content above it */
+  .pf-page section { position: relative; }
+  .pf-page section > *, .pf-page > .pf-marquee > *, .file-closing > * { position: relative; z-index: 1; }
+  .pf-shapes { position: absolute; top: 0; left: 0; right: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 
   @keyframes pfShDrift {
     from { transform: translate(0,0) rotate(-5deg); }

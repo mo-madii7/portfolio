@@ -140,71 +140,83 @@
 
 
 
-/* floating 3D shapes v3: a background layer inside every section, behind the text,
-   shapes drift constantly and cycle appear / disappear / blur as you scroll */
+/* floating 3D shapes v3: ONE page-wide background layer behind all content.
+   Shapes wander freely over the whole page (crossing sections), drifting slowly,
+   and cycle appear / disappear / depth-of-field blur. Reduced-motion: none. */
 (function () {
   "use strict";
   var reduced = false;
   try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (reduced) return;
   var mobile = window.innerWidth < 600;
-  var secs = document.querySelectorAll(".pf-hero,.pf-services,.pf-featured,.pf-testi,.pf-partners,.pf-novels,.pf-articles,.pf-about,.pf-contact,.pf-bookrow");
+
+  var box = document.createElement("div");
+  box.className = "pf-shapes"; box.setAttribute("aria-hidden", "true");
+  function sizeBox() {
+    var h = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    box.style.height = h + "px";
+  }
+  document.body.appendChild(box);
+  sizeBox();
+  window.addEventListener("resize", sizeBox);
+  setInterval(sizeBox, 4000); // SPA view switches change page height without a resize
+
+  var H = Math.max(document.documentElement.scrollHeight, 1200);
+  var count = mobile
+    ? Math.max(10, Math.min(18, Math.round(H / 450)))
+    : Math.max(14, Math.min(26, Math.round(H / 350)));
+
+  /* even spread over the whole page: shuffled grid cells, one shape per cell, small jitter */
+  var cols = Math.max(3, Math.round(Math.sqrt(count * (window.innerWidth / H) * 2.2)));
+  var rows = Math.ceil(count / cols);
+  var cells = [];
+  for (var cc = 0; cc < cols; cc++) for (var rr = 0; rr < rows; rr++) cells.push([cc, rr]);
+  for (var s2 = cells.length - 1; s2 > 0; s2--) { var j2 = Math.floor(Math.random() * (s2 + 1)); var tmp = cells[s2]; cells[s2] = cells[j2]; cells[j2] = tmp; }
+
   var kinds = ["sphere", "ring", "tri", "cube"];
   var ki = Math.floor(Math.random() * 4);
-  Array.prototype.forEach.call(secs, function (sec) {
-    var h = sec.offsetHeight || 0;
-    if (h < 120) return; // hidden view
-    var count = Math.max(mobile ? 2 : 3, Math.min(mobile ? 4 : 7, Math.round(h / (mobile ? 450 : 300))));
-    /* even spread: shuffled grid cells, one shape per cell, small jitter */
-    var cols = Math.max(2, Math.round(Math.sqrt(count * 1.7)));
-    var rows = Math.ceil(count / cols);
-    var cells = [];
-    for (var cc = 0; cc < cols; cc++) for (var rr = 0; rr < rows; rr++) cells.push([cc, rr]);
-    for (var sh2 = cells.length - 1; sh2 > 0; sh2--) { var j2 = Math.floor(Math.random() * (sh2 + 1)); var tmp = cells[sh2]; cells[sh2] = cells[j2]; cells[j2] = tmp; }
-    var box = document.createElement("div");
-    box.className = "pf-shapes"; box.setAttribute("aria-hidden", "true");
-    for (var k = 0; k < count; k++) {
-      var kind = kinds[ki++ % kinds.length];
-      var far = Math.random() < 0.5;
-      var s = (mobile ? (12 + Math.random() * 16) : (20 + Math.random() * 40)) * (far ? 0.72 : 1);
-      var sh = document.createElement("div");
-      sh.className = "pf-sh";
-      sh.style.width = s + "px"; sh.style.height = s + "px";
-      var cell = cells[k % cells.length];
-      sh.style.left = Math.max(3, Math.min(92, (cell[0] + 0.5) / cols * 88 + 4 + (Math.random() * 12 - 6))) + "%";
-      sh.style.top = Math.max(5, Math.min(90, (cell[1] + 0.5) / rows * 82 + 7 + (Math.random() * 10 - 5))) + "%";
-      sh.style.opacity = (far ? (mobile ? 0.22 : 0.3) : (mobile ? 0.38 : 0.5)).toFixed(2);
-      sh.style.setProperty("--dx", ((Math.random() * 70 - 35) | 0) + "px");
-      sh.style.setProperty("--dy", ((Math.random() * 80 - 40) | 0) + "px");
-      var dur = 8 + Math.random() * 8;
-      sh.style.animationDuration = dur.toFixed(1) + "s";
-      sh.style.animationDelay = (-Math.random() * dur).toFixed(1) + "s";
+  for (var k = 0; k < count; k++) {
+    var kind = kinds[ki++ % kinds.length];
+    var far = Math.random() < 0.5;
+    var s = (mobile ? (12 + Math.random() * 16) : (20 + Math.random() * 40)) * (far ? 0.72 : 1);
+    var cell = cells[k % cells.length];
+    var sh = document.createElement("div");
+    sh.className = "pf-sh";
+    sh.style.width = s + "px"; sh.style.height = s + "px";
+    sh.style.left = Math.max(2, Math.min(93, (cell[0] + 0.5) / cols * 88 + 4 + (Math.random() * 12 - 6))) + "%";
+    sh.style.top = Math.max(1, Math.min(96, (cell[1] + 0.5) / rows * 90 + 3 + (Math.random() * 6 - 3))) + "%";
+    sh.style.opacity = (far ? (mobile ? 0.22 : 0.3) : (mobile ? 0.38 : 0.5)).toFixed(2);
+    /* long slow wander: hundreds of px, crossing section boundaries */
+    var sx = Math.random() < 0.5 ? -1 : 1, sy = Math.random() < 0.5 ? -1 : 1;
+    sh.style.setProperty("--dx", (sx * (60 + Math.random() * 180)) + "px");
+    sh.style.setProperty("--dy", (sy * (120 + Math.random() * 300)) + "px");
+    var dur = 26 + Math.random() * 28;
+    sh.style.animationDuration = dur.toFixed(1) + "s";
+    sh.style.animationDelay = (-Math.random() * dur).toFixed(1) + "s";
 
-      var inner = document.createElement("div");
-      var fd = (10 + Math.random() * 9).toFixed(1) + "s";
-      var fdel = (-Math.random() * 18).toFixed(1) + "s";
-      var bmin = far ? 1 : 0, bmax = far ? 3 : 1.5;
-      var bd = (12 + Math.random() * 9).toFixed(1) + "s";
-      var bdel = (-Math.random() * 20).toFixed(1) + "s";
-      if (kind === "cube") {
-        inner.className = "pf-shp pf-cube";
-        inner.style.setProperty("--s", s + "px");
-        inner.style.setProperty("--cd", (13 + Math.random() * 9).toFixed(1) + "s");
-        inner.innerHTML = "<b class='f1'></b><b class='f2'></b><b class='f3'></b>";
-      } else {
-        inner.className = "pf-shp " + kind;
-      }
-      inner.style.setProperty("--fd", fd);
-      inner.style.setProperty("--fdel", fdel);
-      inner.style.setProperty("--bd", bd);
-      inner.style.setProperty("--bdel", bdel);
-      inner.style.setProperty("--bmin", bmin + "px");
-      inner.style.setProperty("--bmax", bmax + "px");
-      if (mobile) inner.style.animation = "pfShFade " + fd + " ease-in-out " + fdel + " infinite" + (kind === "tri" ? ", pfSlowSpin 30s linear infinite" : "") + (kind === "cube" ? ", pfCubeSpin var(--cd) linear infinite" : "");
-      if (mobile && far) inner.style.filter = "blur(1.5px)"; // static depth blur only, cheaper on mobile
-      sh.appendChild(inner);
-      box.appendChild(sh);
+    var inner = document.createElement("div");
+    var fd = (10 + Math.random() * 9).toFixed(1) + "s";
+    var fdel = (-Math.random() * 18).toFixed(1) + "s";
+    var bmin = far ? 1 : 0, bmax = far ? 3 : 1.5;
+    var bd = (12 + Math.random() * 9).toFixed(1) + "s";
+    var bdel = (-Math.random() * 20).toFixed(1) + "s";
+    if (kind === "cube") {
+      inner.className = "pf-shp pf-cube";
+      inner.style.setProperty("--s", s + "px");
+      inner.style.setProperty("--cd", (13 + Math.random() * 9).toFixed(1) + "s");
+      inner.innerHTML = "<b class='f1'></b><b class='f2'></b><b class='f3'></b>";
+    } else {
+      inner.className = "pf-shp " + kind;
     }
-    sec.insertBefore(box, sec.firstChild);
-  });
+    inner.style.setProperty("--fd", fd);
+    inner.style.setProperty("--fdel", fdel);
+    inner.style.setProperty("--bd", bd);
+    inner.style.setProperty("--bdel", bdel);
+    inner.style.setProperty("--bmin", bmin + "px");
+    inner.style.setProperty("--bmax", bmax + "px");
+    if (mobile) inner.style.animation = "pfShFade " + fd + " ease-in-out " + fdel + " infinite" + (kind === "tri" ? ", pfSlowSpin 30s linear infinite" : "") + (kind === "cube" ? ", pfCubeSpin var(--cd) linear infinite" : "");
+    if (mobile && far) inner.style.filter = "blur(1.5px)"; // static depth blur only, cheaper on mobile
+    sh.appendChild(inner);
+    box.appendChild(sh);
+  }
 })();
