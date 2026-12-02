@@ -28,7 +28,9 @@
     targets.forEach(function (el) { io.observe(el); });
   }
 
-  /* ---- 4) Hero chip counters: 0 -> the exact number already printed on the site ---- */
+  /* ---- 4) Counters: 0 -> the exact printed number, on every homepage stat.
+     Re-queries the node at fire time: script.js rewrites [data-en] innerHTML on init,
+     which would detach any element cached earlier. ---- */
   if (!reduced && window.requestAnimationFrame) {
     var AR = "٠١٢٣٤٥٦٧٨٩";
     function parseNum(txt) {
@@ -41,25 +43,45 @@
       var s = String(n);
       return arabic ? s.replace(/[0-9]/g, function (d) { return AR[d]; }) : s;
     }
-    function count(el, delay) {
+    function runCount(el) {
+      if (!el || el.__pfCounted) return;
       var p = parseNum(el.textContent);
       if (!p || !p.target) return;
-      setTimeout(function () {
-        var t0 = null, dur = 1400;
-        el.textContent = p.pre + fmt(0, p.arabic) + p.suf;
-        requestAnimationFrame(function step(ts) {
-          if (!t0) t0 = ts;
-          var k = Math.min(1, (ts - t0) / dur);
-          var e = 1 - Math.pow(1 - k, 3);
-          el.textContent = p.pre + fmt(Math.round(p.target * e), p.arabic) + p.suf;
-          if (k < 1) requestAnimationFrame(step);
-        });
-      }, delay);
+      el.__pfCounted = 1;
+      var t0 = null, dur = 1500;
+      el.textContent = p.pre + fmt(0, p.arabic) + p.suf;
+      requestAnimationFrame(function step(ts) {
+        if (!t0) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur);
+        var e = 1 - Math.pow(1 - k, 3);
+        el.textContent = p.pre + fmt(Math.round(p.target * e), p.arabic) + p.suf;
+        if (k < 1) requestAnimationFrame(step);
+      });
     }
-    Array.prototype.forEach.call(document.querySelectorAll(".pf-hero .pf-chip"), function (chip, i) {
-      var el = chip.querySelector("b bdi") || chip.querySelector("b");
-      if (el) count(el, 1000 + i * 120);
+    /* hero stats: fresh query at fire time, staggered after the chip pop */
+    var heroSels = [".pf-role-l2 bdi", ".pf-hero .pf-chip-1 b bdi", ".pf-hero .pf-chip-2 b", ".pf-hero .pf-chip-3 b bdi", ".pf-hero .pf-chip-4 b bdi"];
+    heroSels.forEach(function (sel, i) {
+      setTimeout(function () { runCount(document.querySelector(sel)); }, 750 + i * 160);
     });
+    /* stats further down the page: count when they scroll into view */
+    if ("IntersectionObserver" in window) {
+      var scrollSels = [".pf-feat-all", ".pf-casesub"];
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          io2.unobserve(en.target);
+          var el = en.target;
+          setTimeout(function () {
+            /* re-query in case i18n replaced the node since observe */
+            var fresh = null;
+            var list = document.querySelectorAll(scrollSels.join(","));
+            for (var i = 0; i < list.length; i++) { if (list[i] === el || list[i].textContent === el.textContent) { fresh = list[i]; break; } }
+            runCount(fresh || el);
+          }, 150);
+        });
+      }, { threshold: 0.5 });
+      document.querySelectorAll(scrollSels.join(",")).forEach(function (el) { io2.observe(el); });
+    }
   }
 })();
 
@@ -133,6 +155,12 @@
     var h = sec.offsetHeight || 0;
     if (h < 120) return; // hidden view
     var count = Math.max(mobile ? 2 : 3, Math.min(mobile ? 4 : 7, Math.round(h / (mobile ? 450 : 300))));
+    /* even spread: shuffled grid cells, one shape per cell, small jitter */
+    var cols = Math.max(2, Math.round(Math.sqrt(count * 1.7)));
+    var rows = Math.ceil(count / cols);
+    var cells = [];
+    for (var cc = 0; cc < cols; cc++) for (var rr = 0; rr < rows; rr++) cells.push([cc, rr]);
+    for (var sh2 = cells.length - 1; sh2 > 0; sh2--) { var j2 = Math.floor(Math.random() * (sh2 + 1)); var tmp = cells[sh2]; cells[sh2] = cells[j2]; cells[j2] = tmp; }
     var box = document.createElement("div");
     box.className = "pf-shapes"; box.setAttribute("aria-hidden", "true");
     for (var k = 0; k < count; k++) {
@@ -142,8 +170,9 @@
       var sh = document.createElement("div");
       sh.className = "pf-sh";
       sh.style.width = s + "px"; sh.style.height = s + "px";
-      sh.style.left = (3 + Math.random() * 90) + "%";
-      sh.style.top = (6 + Math.random() * 84) + "%";
+      var cell = cells[k % cells.length];
+      sh.style.left = Math.max(3, Math.min(92, (cell[0] + 0.5) / cols * 88 + 4 + (Math.random() * 12 - 6))) + "%";
+      sh.style.top = Math.max(5, Math.min(90, (cell[1] + 0.5) / rows * 82 + 7 + (Math.random() * 10 - 5))) + "%";
       sh.style.opacity = (far ? (mobile ? 0.22 : 0.3) : (mobile ? 0.38 : 0.5)).toFixed(2);
       sh.style.setProperty("--dx", ((Math.random() * 70 - 35) | 0) + "px");
       sh.style.setProperty("--dy", ((Math.random() * 80 - 40) | 0) + "px");

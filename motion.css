@@ -62,10 +62,27 @@
 /* ==== Motion pack 2: livelier hero, continuous effects, extras ==== */
 @media (prefers-reduced-motion: no-preference) {
 
-  /* hero name: entrance + breathing + shimmering accent */
+  /* hero name: slides in from the side + rises from below, small overshoots, then breathing + shimmering accent */
+  @keyframes pfNameIn {
+    0%   { opacity: 0; transform: translate(var(--nx,-72px), 58px) rotate(-2.5deg); filter: blur(5px); }
+    45%  { opacity: 1; transform: translate(calc(var(--nx,-72px) * -0.12), -12px) rotate(1.2deg); filter: none; }
+    68%  { transform: translate(calc(var(--nx,-72px) * 0.05), 5px) rotate(-.6deg); }
+    85%  { transform: translate(0, -2px) rotate(.2deg); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
   @keyframes pfNameBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.014); } }
   @keyframes pfAccShine { from { background-position: 0% 0; } to { background-position: 220% 0; } }
-  .pf-hero .pf-hero-name { animation: pfHeroIn 1s var(--pf-ease) .25s both, pfNameBreathe 5.5s ease-in-out 1.5s infinite; transform-origin: center; }
+  .pf-hero .pf-hero-name { --nx: -72px; animation: pfNameIn 1.15s cubic-bezier(.3,.9,.35,1) .2s both, pfNameBreathe 5.5s ease-in-out 1.7s infinite; transform-origin: center; }
+  .pf-hero .pf-hero-name:dir(rtl) { --nx: 72px; }
+
+  /* hero photo: fluid entrance - rises, settles with a soft overshoot */
+  @keyframes pfPhotoIn {
+    0%   { opacity: 0; transform: translateY(64px) scale(.72); filter: blur(10px); }
+    55%  { opacity: 1; transform: translateY(-10px) scale(1.03); filter: none; }
+    78%  { transform: translateY(5px) scale(.995); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
+  .pf-hero .pf-hero-visual { animation: pfPhotoIn 1.35s cubic-bezier(.33,.9,.35,1) .3s both; }
   .pf-hero-name-acc {
     background-image: linear-gradient(100deg,#fedb0c,#ff7a18 25%,#fff3b0 50%,#ff7a18 75%,#ff4d6d)!important;
     background-size: 220% 100%!important;
