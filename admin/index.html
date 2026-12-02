@@ -32,6 +32,12 @@
 details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
 .hub-enmiss{display:inline-block;background:#5a1f1f;color:#ffd9d9;border:1px solid #a55;border-radius:999px;font-size:.75rem;padding:1px 10px;margin-inline-start:8px;vertical-align:middle}
 .hub-trstat{font-size:.85rem;color:#c9a24b;margin-top:6px}
+.br-badge{display:inline-block;border-radius:999px;font-size:.75rem;padding:2px 10px;margin-inline-start:8px;vertical-align:middle}
+.br-ok{background:#1f3a24;color:#b7e4c7;border:1px solid #2d5a3a}
+.br-miss{background:#5a1f1f;color:#ffd9d9;border:1px solid #a55}
+.br-fields{display:grid;gap:6px;margin-top:10px}
+.br-f{font-size:.92rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.br-f b{color:#c9a24b;font-weight:600;margin-inline-end:6px}
 </style>
 </head>
 <body>
@@ -79,6 +85,7 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
       <button class="hub-tab" data-tab="testi">آراء العملاء</button>
       <button class="hub-tab" data-tab="texts">نصوص وروايات</button>
       <button class="hub-tab" data-tab="deliveries">تسليمات الأعمال</button>
+      <button class="hub-tab" data-tab="briefs">البريفات</button>
       <button class="hub-tab" data-tab="history">السجل والاسترجاع</button>
     </nav>
 
@@ -183,6 +190,13 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
       <h2 class="dv-h2">تسليمات الأعمال</h2>
       <p class="dv-hint">دي لوحة التسليمات نفسها جوّه اللوحة دي — مفتاحها الخاص هو اللي بيفتحها، زي ما هي بالظبط.</p>
       <iframe class="hub-iframe" id="dl-frame" title="لوحة التسليمات"></iframe>
+    </section>
+
+    <section id="tab-briefs" class="hub-panel" hidden>
+      <h2 class="dv-h2">البريفات المحفوظة</h2>
+      <p class="dv-hint">كل بريف اتبعت من فورم «ابدأ مشروعك بريف» بيتسجل هنا فورًا، حتى لو إيميل التنبيه اتأخر أو ماوصلش. الأحدث فوق. العلامة جنب كل بريف بتقول حالة إيميل التنبيه بتاعه.</p>
+      <div class="dv-btn-row"><button class="dv-btn dv-btn-line" id="br-refresh" type="button">حدّث القائمة</button></div>
+      <div id="br-list"></div>
     </section>
 
     <section id="tab-history" class="hub-panel" hidden>
@@ -651,10 +665,38 @@ $("hub-enter").onclick = async function(){
 };
 $("hub-key").addEventListener("keydown", function(e){ if(e.key==="Enter") $("hub-enter").click(); });
 
+var briefsLoaded = false;
+var BR_SERVICES = {"logo":"شعار / هوية بصرية","book":"غلاف كتاب","social":"تصميمات سوشيال ميديا","print":"مطبوعات","video":"مونتاج فيديو","shoot":"تصوير فيديو","presentation":"بريزنتشن وإنفوجرافيك"};
+async function loadBriefs(){
+  var el = $("br-list");
+  el.innerHTML = '<div class="hub-card hub-muted">بيجيب البريفات…</div>';
+  try {
+    var r = await api("/api/site/briefs", {headers: hdrs()});
+    var rows = r.briefs || [];
+    el.innerHTML = rows.map(function(b){
+      var d = new Date(b.ts).toLocaleString("ar-EG", {timeZone:"Africa/Cairo"});
+      var f = b.fields || {};
+      var badge = b.emailed ? '<span class="br-badge br-ok">إيميل التنبيه اتبعت</span>' : '<span class="br-badge br-miss">إيميل التنبيه مش متأكد</span>';
+      var head = esc(f["الاسم"] || "(بدون اسم)") + ' — ' + esc(f["وسيلة التواصل"] || "");
+      var body = Object.keys(f).map(function(k){
+        var v = String(f[k] == null ? "" : f[k]);
+        if (!v.trim()) return "";
+        if (k === "نوع الخدمة" && BR_SERVICES[v]) v = BR_SERVICES[v] + " (" + v + ")";
+        return '<div class="br-f"><b>'+esc(k)+':</b>'+esc(v)+'</div>';
+      }).join("");
+      return '<div class="hub-card"><div class="hub-row"><div><div><strong>'+head+'</strong>'+badge+'</div><div class="hub-muted">'+d+'</div></div></div><div class="br-fields">'+body+'</div></div>';
+    }).join("") || '<div class="hub-card hub-muted">مفيش بريفات محفوظة لسه.</div>';
+    briefsLoaded = true;
+  } catch(e) {
+    el.innerHTML = '<div class="hub-card hub-muted">البريفات مش متاحة دلوقتي. جرّب «حدّث القائمة».</div>';
+  }
+}
+$("br-refresh").addEventListener("click", function(){ briefsLoaded = false; loadBriefs(); });
 $("hub-tabs").addEventListener("click", function(e){
   var b = e.target.closest(".hub-tab"); if(!b) return;
   document.querySelectorAll(".hub-tab").forEach(function(x){x.classList.toggle("on", x===b);});
   document.querySelectorAll(".hub-panel").forEach(function(p){ p.hidden = p.id !== "tab-"+b.getAttribute("data-tab"); });
+  if (b.getAttribute("data-tab") === "briefs" && !briefsLoaded) loadBriefs();
   if (b.getAttribute("data-tab")==="deliveries" && !$("dl-frame").src) $("dl-frame").src = "../deliver/admin.html";
   if (b.getAttribute("data-tab")==="history") renderHistory();
 });
