@@ -8,18 +8,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../style.css?v=prev-ratings-1">
+<link rel="stylesheet" href="../../style.css?v=prev-ratings-2">
 <style>
-body{padding:22px 0}
-.pv-note{max-width:760px;margin:0 auto 18px;padding:12px 16px;border-radius:12px;border:1.5px solid rgba(254,219,12,.5);background:rgba(254,219,12,.07);color:#fedb0c;font-size:12.5px;line-height:1.8}
+body{background:#0b0a09;padding:22px 16px}
+.pv-wrap{max-width:760px;margin:0 auto}
+.pv-note{margin:0 auto 20px;padding:12px 16px;border-radius:12px;border:1.5px solid rgba(254,219,12,.5);background:rgba(254,219,12,.07);color:#fedb0c;font-size:12.5px;line-height:1.8}
+.pf-testi-grid{display:grid;gap:12px}
 </style>
 </head>
 <body>
-<main dir="rtl" lang="ar" class="file-card"><div class="pf-page">
-<div class="pv-note">معاينة: النجوم ومتوسط التقييم اللي هيظهروا فوق «آراء العملاء» على الصفحة الرئيسية. الأرقام هنا من تقييمات تجريبية هتتشال بعد الصور. الآراء المكتوبة تحت لسه بمراجعتك زي ما هي.</div>
-<section class="pf-testi pf-collapsible" id="pf-testi">
-<h2 class="pf-contact-title pf-testi-title" data-en="Client Feedback">آراء العملاء</h2><div class="pf-rate-sum" id="pf-rate-sum" hidden><div class="pf-rate-sum-stars" id="pf-rate-sum-stars" aria-hidden="true"></div><p class="pf-rate-sum-meta"><b id="pf-rate-sum-avg"></b><span data-en=" out of 5"> من ٥</span> · <b id="pf-rate-sum-count"></b><span data-en=" client ratings"> تقييم من العملاء</span></p></div>
-<div class="pf-casetoggle-wrap"><button type="button" class="pf-casetoggle" aria-expanded="false" aria-controls="pf-testi-body"><span class="pf-casetoggle-label pf-casetoggle-more" data-en="See client feedback">شاهد آراء العملاء</span><span class="pf-casetoggle-label pf-casetoggle-less" data-en="Hide client feedback">إخفاء آراء العملاء</span><span class="pf-casetoggle-arrow" aria-hidden="true"></span></button></div><div class="pf-collapse-body" id="pf-testi-body"><div class="pf-testi-grid"><!--C:TESTI:S-->
+<div class="pv-wrap">
+<div class="pv-note">معاينة: النجوم ومتوسط التقييم اللي هيظهروا فوق «آراء العملاء» في الصفحة الرئيسية. الأرقام من التقييمات المسجلة فعلاً (وفيها تقييم تجريبي هيتشال بعد الصور). الآراء المكتوبة تحت لسه بتنزل بمراجعتك زي ما هي.</div>
+<section class="pf-testi" id="pf-testi">
+<h2 class="pf-contact-title pf-testi-title" data-en="Client Feedback">آراء العملاء</h2>
+<div class="pf-rate-sum" id="pf-rate-sum" hidden><div class="pf-rate-sum-stars" id="pf-rate-sum-stars" aria-hidden="true"></div><p class="pf-rate-sum-meta"><b id="pf-rate-sum-avg"></b><span data-en=" out of 5"> من ٥</span> · <b id="pf-rate-sum-count"></b><span data-en=" client ratings"> تقييم من العملاء</span></p></div>
+<div class="pf-testi-grid">
+
 <blockquote class="pf-testi-card">
 <div class="pf-testi-head"><span class="pf-testi-ava"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 3c-3.3 0-5.5 2.4-5.5 6 0 1.6.3 3.2-.6 4.8-.3.6.1 1.2.8 1.2h10.6c.7 0 1.1-.6.8-1.2-.9-1.6-.6-3.2-.6-4.8 0-3.6-2.2-6-5.5-6z"/><path d="M4 21c0-4.2 3.6-6.8 8-6.8s8 2.6 8 6.8v1H4v-1z"/></svg></span><span class="pf-testi-who" data-en="Shams Saber">شمس صابر</span></div>
 <p class="pf-testi-text" data-en="The cover is spot on. The colors suit the fantasy-mystery mood, the gate carries the spirit of the novel, and the title is clear and striking. Very attractive and professional.">بصراحة الغلاف موفق جدًا، الألوان متناسقة ومناسبة لأجواء الفانتازيا والغموض، وفكرة البوابة موصلة روح الرواية بشكل حلو. العنوان واضح وملفت، والتصميم عمومًا ليه هوية بصرية مميزة. بصراحة شايفاه غلاف جذاب واحترافي جدًا ❤️</p>
@@ -27,20 +31,10 @@ body{padding:22px 0}
 <blockquote class="pf-testi-card">
 <div class="pf-testi-head"><span class="pf-testi-ava"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5v1H4v-1z"/></svg></span><span class="pf-testi-who" data-en="Mostafa Zeinhom">مصطفى زينهم</span></div>
 <p class="pf-testi-text" data-en="Masha&#x27;Allah, truly talented. May God open more doors for you. Thank you.">انت ماشاء الله تبارك الرحمن، ربنا يفتح عليك، تسلم ايدك</p>
-</blockquote></div></div></section>
-</div></main>
-<script src="../../pf-ratings.js?v=prev-ratings-1"></script>
-<script>
-(function(){
-  function force(){
-    var sec=document.getElementById('pf-testi');
-    if(sec){ sec.hidden=false; sec.style.display='block'; sec.style.opacity='1'; sec.style.transform='none'; sec.style.position='static'; }
-    var b=document.getElementById('pf-testi-body');
-    if(b){ b.hidden=false; b.style.display='block'; b.style.maxHeight='none'; b.style.height='auto'; b.style.overflow='visible'; }
-    var tog=document.querySelector('.pf-casetoggle-wrap'); if(tog) tog.style.display='none';
-  }
-  force(); setTimeout(force,400); setTimeout(force,1200);
-})();
-</script>
+</blockquote>
+</div>
+</section>
+</div>
+<script src="../../pf-ratings.js?v=prev-ratings-2"></script>
 </body>
 </html>
