@@ -39,8 +39,8 @@
         '<div class="pf-rate-count">' + ar(count) + (isEn() ? " client ratings" : " تقييم من العملاء") + '</div></div>' +
       '</div><div class="pf-rate-bars">' + rows + '</div>' +
       '<p class="pf-rate-note">' + (isEn()
-        ? "Ratings come from clients on the delivery page. Written reviews are published after Mohamad reviews them."
-        : "التقييمات دي من العملاء على صفحة التسليم. الآراء المكتوبة بتنزل بعد مراجعة محمد.") + '</p>';
+        ? "Ratings come from clients on the delivery page."
+        : "التقييمات دي من العملاء على صفحة التسليم.") + '</p>';
     box.hidden = false;
   }
   function load() {
