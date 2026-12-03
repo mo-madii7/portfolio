@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deliver.css?v=5">
+<link rel="stylesheet" href="deliver.css?v=7">
 </head>
 <body>
 <button type="button" class="dv-langbtn" id="dv-lang" aria-label="Language">EN</button>
@@ -46,6 +46,40 @@
       <h2 class="dv-room-title" id="dv-project"></h2>
       <p class="dv-room-sub" id="dv-client"></p>
     </div>
+
+    <!-- client rating: 5 stars + feedback, reaches Mohamad by email, never published automatically -->
+    <section class="dv-rate" id="dv-rate">
+      <div class="dv-rate-top">
+        <img class="dv-rate-mark" src="../images/mark-m.png" alt="محمد مديح" width="44" height="44" loading="lazy">
+        <div class="dv-rate-copy">
+          <h3 class="dv-rate-title" data-en="Rate the work">قيّم الشغل</h3>
+          <p class="dv-rate-sub" data-en="Pick 1 to 5 stars. Your rating and words reach Mohamad right away, and he reviews every one before it appears on the site.">اختار من نجمة لخمس نجوم. تقييمك وكلامك بيوصلوا لمحمد على طول، وهو بيراجع كل رأي قبل ما يظهر على الموقع.</p>
+        </div>
+      </div>
+      <div class="dv-stars" id="dv-stars" role="radiogroup" aria-label="التقييم من ١ لـ ٥">
+        <button type="button" class="dv-star" data-v="1" role="radio" aria-checked="false" aria-label="نجمة 1 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="2" role="radio" aria-checked="false" aria-label="نجمة 2 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="3" role="radio" aria-checked="false" aria-label="نجمة 3 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="4" role="radio" aria-checked="false" aria-label="نجمة 4 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="5" role="radio" aria-checked="false" aria-label="نجمة 5 من ٥">★</button>
+      </div>
+      <p class="dv-rate-picked" id="dv-rate-picked" hidden></p>
+      <div class="dv-rate-more" id="dv-rate-more" hidden>
+        <label class="dv-label" for="dv-rate-name" data-en="Your name (optional)">اسمك (اختياري)</label>
+        <input class="dv-input" id="dv-rate-name" maxlength="80" autocomplete="off">
+        <label class="dv-label" for="dv-rate-body" data-en="Your feedback (optional)">رأيك (اختياري)</label>
+        <textarea class="dv-textarea" id="dv-rate-body" maxlength="1000" data-en-placeholder="What did you like, and what could be better?"></textarea>
+        <div class="dv-btn-row">
+          <button class="dv-btn dv-btn-gold" type="button" id="dv-rate-send" data-en="Send rating">إرسال التقييم</button>
+        </div>
+        <p class="dv-hint" id="dv-rate-msg" hidden></p>
+      </div>
+      <div class="dv-rate-done" id="dv-rate-done" hidden>
+        <div class="dv-rate-done-title" data-en="Thanks, your rating reached Mohamad">شكرًا، تقييمك وصل محمد</div>
+        <div class="dv-rate-done-sub" id="dv-rate-done-sub"></div>
+        <button type="button" class="dv-btn dv-btn-ghost dv-btn-sm" id="dv-rate-again" data-en="Change my rating">عدّل تقييمك</button>
+      </div>
+    </section>
 
     <div class="dv-count">
       <div class="dv-count-time" id="dv-count">--:--:--</div>
@@ -151,7 +185,8 @@
     </figure>
   </div>
 </main>
-<script src="deliver.js?v=19"></script>
+<script src="deliver.js?v=20"></script>
+<script src="rating.js?v=3"></script>
 </body>
 </html>
 

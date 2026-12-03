@@ -157,6 +157,7 @@
       var im = $("dv-invoice-msg"); if (im) im.hidden = true;
     }
     renderNotes(data.notes || []);
+    if (window.dvRating) window.dvRating.setCode(code);
     tick(data.expires_at);
     show("room");
   }
@@ -483,6 +484,7 @@
       var cd = countdownTimer; if (cd) { clearInterval(cd); countdownTimer = null; }
       renderRoom(lastRoom.code, lastRoom.data);
     }
+    if (window.dvRating) window.dvRating.relang();
     try { localStorage.setItem(KEY, l); } catch (x) {}
   }
   if (langBtn) langBtn.addEventListener("click", function () { applyLang(isEn() ? "ar" : "en"); });
