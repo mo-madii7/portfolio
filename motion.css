@@ -153,14 +153,14 @@
 @media (prefers-reduced-motion: no-preference) {
   /* one page-wide layer: section backgrounds paint below it, all section content above it */
   .pf-page section { position: relative; }
-  .pf-page section > *, .pf-page > .pf-marquee > *, .file-closing > * { position: relative; z-index: 1; }
+  .pf-page section > *, .pf-page > .pf-marquee > *, .file-closing > *, .pf-views { position: relative; z-index: 1; }
   .pf-shapes { position: absolute; top: 0; left: 0; right: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 
   @keyframes pfShDrift {
     from { transform: translate(0,0) rotate(-5deg); }
     to   { transform: translate(var(--dx,24px), var(--dy,34px)) rotate(7deg); }
   }
-  @keyframes pfShFade { 0% { opacity: 0; } 14% { opacity: 1; } 68% { opacity: 1; } 88%,100% { opacity: 0; } }
+  @keyframes pfShFade { 0% { opacity: 0; } 10% { opacity: 1; } 76% { opacity: 1; } 92%,100% { opacity: 0; } }
   @keyframes pfShBlur { 0%,100% { filter: blur(var(--bmax,3px)); } 50% { filter: blur(var(--bmin,0px)); } }
   @keyframes pfCubeSpin { from { transform: rotateX(-22deg) rotateY(0deg); } to { transform: rotateX(-22deg) rotateY(360deg); } }
   @keyframes pfSlowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

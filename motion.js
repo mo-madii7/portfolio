@@ -170,7 +170,7 @@
   var H = Math.max(document.documentElement.scrollHeight, 1200);
   var count = mobile
     ? Math.max(10, Math.min(18, Math.round(H / 450)))
-    : Math.max(14, Math.min(26, Math.round(H / 350)));
+    : Math.max(9, Math.min(13, Math.round(H / 800)));
 
   /* even spread over the whole page: shuffled grid cells, one shape per cell, small jitter */
   var cols = Math.max(3, Math.round(Math.sqrt(count * (window.innerWidth / H) * 2.2)));
@@ -184,19 +184,19 @@
   for (var k = 0; k < count; k++) {
     var kind = kinds[ki++ % kinds.length];
     var far = Math.random() < 0.5;
-    var s = (mobile ? (12 + Math.random() * 16) : (20 + Math.random() * 40)) * (far ? 0.72 : 1);
+    var s = (mobile ? (12 + Math.random() * 16) : (18 + Math.random() * 26)) * (far ? 0.7 : 1);
     var cell = cells[k % cells.length];
     var sh = document.createElement("div");
     sh.className = "pf-sh";
     sh.style.width = s + "px"; sh.style.height = s + "px";
     sh.style.left = Math.max(2, Math.min(93, (cell[0] + 0.5) / cols * 88 + 4 + (Math.random() * 12 - 6))) + "%";
     sh.style.top = Math.max(1, Math.min(96, (cell[1] + 0.5) / rows * 90 + 3 + (Math.random() * 6 - 3))) + "%";
-    sh.style.opacity = (far ? (mobile ? 0.22 : 0.3) : (mobile ? 0.38 : 0.5)).toFixed(2);
+    sh.style.opacity = (far ? (mobile ? 0.22 : 0.22) : (mobile ? 0.38 : 0.4)).toFixed(2);
     /* long slow wander: hundreds of px, crossing section boundaries */
     var sx = Math.random() < 0.5 ? -1 : 1, sy = Math.random() < 0.5 ? -1 : 1;
-    sh.style.setProperty("--dx", (sx * (60 + Math.random() * 180)) + "px");
-    sh.style.setProperty("--dy", (sy * (120 + Math.random() * 300)) + "px");
-    var dur = 26 + Math.random() * 28;
+    sh.style.setProperty("--dx", (sx * (50 + Math.random() * 110)) + "px");
+    sh.style.setProperty("--dy", (sy * (90 + Math.random() * 170)) + "px");
+    var dur = 17 + Math.random() * 14;
     sh.style.animationDuration = dur.toFixed(1) + "s";
     sh.style.animationDelay = (-Math.random() * dur).toFixed(1) + "s";
 
