@@ -104,6 +104,7 @@
 
   if (sendBtn) sendBtn.addEventListener("click", function () {
     if (!value) { rateMsg("اختار النجوم الأول.", "Pick the stars first.", true); return; }
+    if (sec.getAttribute("data-demo") === "1") { showDone(value); return; }
     if (!code) { rateMsg("الكود لسه ما اتفتحش. افتح التسليمة الأول.", "Open the delivery first.", true); return; }
     sendBtn.disabled = true;
     fetch(API + "/api/rating", {
