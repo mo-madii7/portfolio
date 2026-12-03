@@ -1745,11 +1745,24 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
 /* v=2026-11-30c: contact icon row reads left to right in the order Email, Behance, LinkedIn, X, Facebook, Instagram, WhatsApp, on desktop and mobile (requested) */
 .pf-icons{direction:ltr}
 
-/* client rating summary (average from delivery-page ratings) */
-.pf-rate-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
-.pf-rate-sum-stars{display:flex;gap:2px;font-size:19px;line-height:1}
-.pf-rate-sum-star{color:rgba(242,237,228,.22)}
-.pf-rate-sum-star.on{color:#fedb0c}
-.pf-rate-sum-star.half{background:linear-gradient(90deg,#fedb0c 50%,rgba(242,237,228,.22) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pf-rate-sum-meta{margin:0;font-size:13px;color:rgba(242,237,228,.72)}
-.pf-rate-sum-meta b{color:#f2ede4;font-weight:700}
+/* client ratings: stars on a review card + average and breakdown under the reviews */
+.pf-testi-stars{display:inline-flex;gap:1px;font-size:13px;line-height:1;margin-inline-start:6px;vertical-align:middle}
+.pf-testi-stars .on{color:#fedb0c}
+.pf-testi-stars .off{color:rgba(242,237,228,.22)}
+.pf-rate-sum{margin-top:22px;padding:18px 20px;border:1.5px solid rgb(242 237 228/.14);border-radius:16px;background:rgb(242 237 228/.04)}
+.pf-rate-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pf-rate-big{font-size:44px;font-weight:800;line-height:1;color:#f2ede4}
+.pf-rate-headmeta{display:flex;flex-direction:column;gap:4px}
+.pf-rate-stars{display:flex;gap:2px;font-size:19px;line-height:1}
+.pf-rate-star{color:rgba(242,237,228,.22)}
+.pf-rate-star.on{color:#fedb0c}
+.pf-rate-star.half{background:linear-gradient(90deg,#fedb0c 50%,rgba(242,237,228,.22) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pf-rate-star.sm{font-size:13px}
+.pf-rate-count{font-size:13px;color:rgba(242,237,228,.7)}
+.pf-rate-bars{display:flex;flex-direction:column;gap:6px;margin-top:14px;max-width:420px}
+.pf-rate-brow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(242,237,228,.75)}
+.pf-rate-bn{width:12px;text-align:center;font-variant-numeric:tabular-nums}
+.pf-rate-bar{flex:1;height:8px;border-radius:999px;background:rgba(242,237,228,.12);overflow:hidden}
+.pf-rate-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff7a18,#fedb0c)}
+.pf-rate-bc{width:22px;text-align:start;font-variant-numeric:tabular-nums}
+.pf-rate-note{margin:12px 0 0;font-size:12px;color:rgba(242,237,228,.5);line-height:1.8}
