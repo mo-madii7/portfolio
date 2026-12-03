@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deliver.css?v=7">
+<link rel="stylesheet" href="deliver.css?v=8">
 </head>
 <body>
 <button type="button" class="dv-langbtn" id="dv-lang" aria-label="Language">EN</button>
@@ -53,8 +53,18 @@
         <img class="dv-rate-mark" src="../images/mark-m.png" alt="محمد مديح" width="44" height="44" loading="lazy">
         <div class="dv-rate-copy">
           <h3 class="dv-rate-title" data-en="Rate the work">قيّم الشغل</h3>
-          <p class="dv-rate-sub" data-en="Pick 1 to 5 stars. Your rating and words reach Mohamad right away, and he reviews every one before it appears on the site.">اختار من نجمة لخمس نجوم. تقييمك وكلامك بيوصلوا لمحمد على طول، وهو بيراجع كل رأي قبل ما يظهر على الموقع.</p>
+          <p class="dv-rate-sub" data-en="Pick 1 to 5 stars. Your rating and words reach Mohamad right away.">اختار من نجمة لخمس نجوم. تقييمك وكلامك بيوصلوا لمحمد على طول.</p>
         </div>
+      </div>
+      <div class="dv-rate-saved" id="dv-rate-saved" hidden>
+        <div class="dv-rate-saved-head">
+          <span class="dv-rate-saved-label" data-en="Your rating">تقييمك</span>
+          <span class="dv-rate-saved-stars" id="dv-rate-saved-stars" aria-hidden="true"></span>
+        </div>
+        <p class="dv-rate-saved-body" id="dv-rate-saved-body" hidden></p>
+        <p class="dv-rate-saved-name" id="dv-rate-saved-name" hidden></p>
+        <p class="dv-rate-saved-note" id="dv-rate-saved-note" data-en="Your rating is saved with Mohamad, and you can change it any time.">تقييمك محفوظ عند محمد، وتقدر تعدله في أي وقت.</p>
+        <button type="button" class="dv-btn dv-btn-ghost dv-btn-sm" id="dv-rate-edit" data-en="Edit my rating">عدّل تقييمك</button>
       </div>
       <div class="dv-stars" id="dv-stars" role="radiogroup" aria-label="التقييم من ١ لـ ٥">
         <button type="button" class="dv-star" data-v="1" role="radio" aria-checked="false" aria-label="نجمة 1 من ٥">★</button>
@@ -186,7 +196,7 @@
   </div>
 </main>
 <script src="deliver.js?v=20"></script>
-<script src="rating.js?v=3"></script>
+<script src="rating.js?v=4"></script>
 </body>
 </html>
 

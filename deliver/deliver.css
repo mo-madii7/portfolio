@@ -181,3 +181,11 @@ select.dv-input{appearance:auto}
 .dv-rate-done{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .dv-rate-done-title{font-weight:700;font-size:15px;color:#7fe0a0}
 .dv-rate-done-sub{font-size:13px;color:rgb(242 237 228/.7)}
+.dv-rate-saved{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:rgb(254 219 12/.05);border:1px solid rgb(254 219 12/.22);border-radius:12px;padding:12px 14px}
+.dv-rate-saved-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dv-rate-saved-label{font-size:12.5px;color:rgb(242 237 228/.62)}
+.dv-rate-saved-stars{display:flex;gap:2px;font-size:20px;line-height:1;color:rgb(242 237 228/.22)}
+.dv-rate-saved-star.on{color:#fedb0c}
+.dv-rate-saved-body{margin:0;font-size:13.5px;line-height:1.8;color:rgb(242 237 228/.88);white-space:pre-wrap;word-break:break-word}
+.dv-rate-saved-name{margin:0;font-size:12.5px;font-weight:700;color:#fedb0c}
+.dv-rate-saved-note{margin:0;font-size:11.5px;color:rgb(242 237 228/.5);line-height:1.7}

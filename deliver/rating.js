@@ -1,4 +1,6 @@
-/* client rating — 5 stars + feedback, sent to Mohamad by email. Never published automatically. */
+/* client rating — 5 stars + feedback, sent to Mohamad by email. Never published automatically.
+   A client's rating is saved per delivery code: when they come back to the page they see their own
+   rating again and can edit it. */
 (function () {
   "use strict";
   var API = "https://portfolio-deliver.mohamad-madih-20.workers.dev";
@@ -15,7 +17,14 @@
   var doneSub = document.getElementById("dv-rate-done-sub");
   var againBtn = document.getElementById("dv-rate-again");
   var picked = document.getElementById("dv-rate-picked");
+  var savedBox = document.getElementById("dv-rate-saved");
+  var savedStars = document.getElementById("dv-rate-saved-stars");
+  var savedBody = document.getElementById("dv-rate-saved-body");
+  var savedName = document.getElementById("dv-rate-saved-name");
+  var savedNote = document.getElementById("dv-rate-saved-note");
+  var editBtn = document.getElementById("dv-rate-edit");
   var value = 0, code = sec.getAttribute("data-code") || "", sent = 0;
+  var saved = null, editing = false, loaded = false;
 
   function isEn() { return document.documentElement.lang === "en"; }
   function T(a, e) { return isEn() ? e : a; }
@@ -38,6 +47,7 @@
     }
     if (more) more.hidden = !value;
     if (doneBox && !sent) doneBox.hidden = true;
+    if (sendBtn) sendBtn.textContent = editing ? T("حفظ التعديل", "Save changes") : T("إرسال التقييم", "Send rating");
   }
 
   function relang() {
@@ -49,6 +59,67 @@
       if (ar) msgEl.textContent = isEn() ? en : ar;
     }
     if (sent && doneSub) doneSub.textContent = T("قيّمت الشغل بـ " + starsWord(sent), "You rated the work " + starsWord(sent));
+    if (saved && savedNote) savedNote.textContent = saved.locked
+      ? T("التسليمة خلصت، والتقييم اتقفل زي ما بعته.", "This delivery has ended, so the rating stays as you sent it.")
+      : T("تقييمك محفوظ عند محمد، وتقدر تعدله في أي وقت خلال وقت التسليمة.", "Your rating is saved with Mohamad, and you can change it any time while the delivery is open.");
+    paint();
+  }
+
+  /* read-only view of the rating this client already sent */
+  function renderSaved() {
+    if (!savedBox) return;
+    savedBox.hidden = !saved;
+    if (!saved) return;
+    if (savedStars) {
+      savedStars.innerHTML = "";
+      for (var i = 1; i <= 5; i++) {
+        var sp = document.createElement("span");
+        sp.className = "dv-rate-saved-star" + (i <= saved.stars ? " on" : "");
+        sp.textContent = "★";
+        savedStars.appendChild(sp);
+      }
+      savedStars.setAttribute("aria-label", starsWord(saved.stars));
+    }
+    if (savedBody) { savedBody.hidden = !saved.body; savedBody.textContent = saved.body || ""; }
+    if (savedName) { savedName.hidden = !saved.name; savedName.textContent = saved.name || ""; }
+    if (editBtn) editBtn.hidden = !!saved.locked;
+  }
+
+  function showSaved(r) {
+    saved = r;
+    editing = false;
+    sent = r && r.stars ? r.stars : 0;
+    if (doneBox) doneBox.hidden = true;
+    if (more) more.hidden = true;
+    if (picked) picked.hidden = true;
+    if (starsBox) starsBox.hidden = true;
+    renderSaved();
+    relang();
+  }
+
+  function startEdit() {
+    if (!saved || saved.locked) return;
+    editing = true;
+    if (savedBox) savedBox.hidden = true;
+    if (starsBox) starsBox.hidden = false;
+    value = saved.stars || 0;
+    if (nameIn) nameIn.value = saved.name || "";
+    if (bodyIn) bodyIn.value = saved.body || "";
+    if (msgEl) msgEl.hidden = true;
+    paint();
+    if (starsBox && starsBox.scrollIntoView) starsBox.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  function showForm() {
+    saved = null;
+    editing = false;
+    sent = 0;
+    if (savedBox) savedBox.hidden = true;
+    if (doneBox) doneBox.hidden = true;
+    if (starsBox) starsBox.hidden = false;
+    value = 0;
+    if (nameIn) nameIn.value = "";
+    if (bodyIn) bodyIn.value = "";
     paint();
   }
 
@@ -56,20 +127,29 @@
     code = c || "";
     sec.setAttribute("data-code", code);
     sent = 0;
-    try {
-      var saved = code ? localStorage.getItem("pf-rated-" + code) : null;
-      if (saved) showDone(Number(saved) || 0);
-    } catch (x) {}
-    paint();
+    loaded = false;
+    showForm();
     relang();
-  }
-
-  function showDone(n) {
-    sent = n;
-    if (more) more.hidden = true;
-    if (picked) picked.hidden = true;
-    if (doneBox) doneBox.hidden = false;
-    if (doneSub) doneSub.textContent = T("قيّمت الشغل بـ " + starsWord(n), "You rated the work " + starsWord(n));
+    if (sec.getAttribute("data-demo") === "1") {
+      var demoSaved = sec.getAttribute("data-demo-saved");
+      if (demoSaved) { try { showSaved(JSON.parse(demoSaved)); } catch (x) {} }
+      loaded = true;
+      return;
+    }
+    if (!code) return;
+    try {
+      var raw = localStorage.getItem("pf-rated-" + code);
+      if (raw) { var o = JSON.parse(raw); if (o && o.stars) showSaved({ stars: Number(o.stars) || 0, name: o.name || "", body: o.body || "" }); }
+    } catch (x) {}
+    fetch(API + "/api/rating?code=" + encodeURIComponent(code))
+      .then(function (r) { if (!r.ok) return null; return r.json(); })
+      .then(function (res) {
+        if (!res || !res.found) return;
+        showSaved({ stars: Number(res.stars) || 0, name: res.name || "", body: res.body || "", locked: !!res.locked });
+        try { localStorage.setItem("pf-rated-" + code, JSON.stringify({ stars: res.stars, name: res.name || "", body: res.body || "" })); } catch (x) {}
+      })
+      .catch(function () {})
+      .finally(function () { loaded = true; });
   }
 
   starBtns.forEach(function (b) {
@@ -102,9 +182,15 @@
     msgEl.textContent = T(ar, en);
   }
 
+  if (editBtn) editBtn.addEventListener("click", startEdit);
+  if (againBtn) againBtn.addEventListener("click", startEdit);
+
   if (sendBtn) sendBtn.addEventListener("click", function () {
     if (!value) { rateMsg("اختار النجوم الأول.", "Pick the stars first.", true); return; }
-    if (sec.getAttribute("data-demo") === "1") { showDone(value); return; }
+    if (sec.getAttribute("data-demo") === "1") {
+      showSaved({ stars: value, name: (nameIn && nameIn.value.trim()) || "", body: (bodyIn && bodyIn.value.trim()) || "" });
+      return;
+    }
     if (!code) { rateMsg("الكود لسه ما اتفتحش. افتح التسليمة الأول.", "Open the delivery first.", true); return; }
     sendBtn.disabled = true;
     fetch(API + "/api/rating", {
@@ -122,20 +208,14 @@
       return r.json();
     }).then(function (res) {
       if (!res) return;
-      try { localStorage.setItem("pf-rated-" + code, String(value)); } catch (x) {}
-      if (bodyIn) bodyIn.value = "";
-      showDone(value);
+      var rec = { stars: value, name: res.name || "", body: res.body || "" };
+      try { localStorage.setItem("pf-rated-" + code, JSON.stringify(rec)); } catch (x) {}
+      showSaved(rec);
     }).catch(function () {
       rateMsg("حصلت مشكلة في الإرسال. جرب تاني.", "Could not send. Try again.", true);
     }).finally(function () { sendBtn.disabled = false; });
   });
 
-  if (againBtn) againBtn.addEventListener("click", function () {
-    sent = 0;
-    if (doneBox) doneBox.hidden = true;
-    paint();
-  });
-
-  window.dvRating = { setCode: setCode, relang: relang, paint: paint };
+  window.dvRating = { setCode: setCode, relang: relang, paint: paint, startEdit: startEdit };
   setCode(code);
 })();
