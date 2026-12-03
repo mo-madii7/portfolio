@@ -130,17 +130,17 @@
     loaded = false;
     showForm();
     relang();
-    if (!code) return;
-    try {
-      var raw = localStorage.getItem("pf-rated-" + code);
-      if (raw) { var o = JSON.parse(raw); if (o && o.stars) showSaved({ stars: Number(o.stars) || 0, name: o.name || "", body: o.body || "" }); }
-    } catch (x) {}
     if (sec.getAttribute("data-demo") === "1") {
       var demoSaved = sec.getAttribute("data-demo-saved");
       if (demoSaved) { try { showSaved(JSON.parse(demoSaved)); } catch (x) {} }
       loaded = true;
       return;
     }
+    if (!code) return;
+    try {
+      var raw = localStorage.getItem("pf-rated-" + code);
+      if (raw) { var o = JSON.parse(raw); if (o && o.stars) showSaved({ stars: Number(o.stars) || 0, name: o.name || "", body: o.body || "" }); }
+    } catch (x) {}
     fetch(API + "/api/rating?code=" + encodeURIComponent(code))
       .then(function (r) { if (!r.ok) return null; return r.json(); })
       .then(function (res) {
