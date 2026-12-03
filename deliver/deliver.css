@@ -189,3 +189,11 @@ select.dv-input{appearance:auto}
 .dv-rate-saved-body{margin:0;font-size:13.5px;line-height:1.8;color:rgb(242 237 228/.88);white-space:pre-wrap;word-break:break-word}
 .dv-rate-saved-name{margin:0;font-size:12.5px;font-weight:700;color:#fedb0c}
 .dv-rate-saved-note{margin:0;font-size:11.5px;color:rgb(242 237 228/.5);line-height:1.7}
+/* desktop: the client rating card sits centred in the page */
+@media (min-width:721px){
+  .dv-rate{max-width:560px;margin-inline:auto}
+  .dv-rate-top{justify-content:center;text-align:center}
+  .dv-stars{justify-content:center}
+  .dv-rate-picked,.dv-hint{text-align:center}
+  .dv-rate-saved{align-items:center;text-align:center}
+}
