@@ -19,7 +19,11 @@
 
   function isEn() { return document.documentElement.lang === "en"; }
   function T(a, e) { return isEn() ? e : a; }
-  function starsWord(n) { return isEn() ? n + " of 5 stars" : n + " من ٥ نجوم"; }
+  function arNum(n) {
+    if (isEn()) return String(n);
+    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(Number(d)); });
+  }
+  function starsWord(n) { return isEn() ? n + " of 5 stars" : arNum(n) + " من ٥ نجوم"; }
 
   function paint() {
     if (value) starsBox.setAttribute("data-value", String(value)); else starsBox.removeAttribute("data-value");

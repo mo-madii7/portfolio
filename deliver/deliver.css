@@ -161,7 +161,7 @@ select.dv-input{appearance:auto}
 /* client rating (5 stars + feedback) */
 .dv-rate{background:#131112;border:1.5px solid rgb(254 219 12/.38);border-radius:16px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px}
 .dv-rate-top{display:flex;align-items:center;gap:12px}
-.dv-rate-mark{width:46px;height:46px;border-radius:12px;object-fit:contain;background:#0b0a09;flex-shrink:0}
+.dv-rate-mark{width:44px;height:44px;object-fit:contain;flex-shrink:0;opacity:.95}
 .dv-rate-title{font-family:"Alexandria","Segoe UI",Tahoma,sans-serif;font-size:19px;font-weight:700;line-height:1.4}
 .dv-rate-sub{font-size:12.5px;color:rgb(242 237 228/.62);line-height:1.7}
 .dv-stars{display:flex;gap:4px;margin:2px 0}
