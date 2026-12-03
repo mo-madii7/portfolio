@@ -86,6 +86,7 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
       <button class="hub-tab" data-tab="texts">نصوص وروايات</button>
       <button class="hub-tab" data-tab="deliveries">تسليمات الأعمال</button>
       <button class="hub-tab" data-tab="briefs">البريفات</button>
+      <button class="hub-tab" data-tab="ratings">التقييمات</button>
       <button class="hub-tab" data-tab="history">السجل والاسترجاع</button>
     </nav>
 
@@ -155,6 +156,9 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
           <label style="margin-inline-end:18px;cursor:pointer"><input type="radio" name="ts-gender" value="female"> أنثى</label>
           <label style="cursor:pointer"><input type="radio" name="ts-gender" value="male"> ذكر</label>
         </div>
+        <div><label class="dv-label" for="ts-stars">نجوم الرأي (تظهر على كارت الرأي في الموقع)</label>
+          <select class="dv-input" id="ts-stars"><option value="0">من غير نجوم</option><option value="5">★★★★★ — ٥ من ٥</option><option value="4">★★★★ — ٤ من ٥</option><option value="3">★★★ — ٣ من ٥</option><option value="2">★★ — ٢ من ٥</option><option value="1">★ — ١ من ٥</option></select>
+        </div>
         <div><label class="dv-label" for="ts-text">نص الرأي</label><textarea class="dv-textarea" id="ts-text" rows="3"></textarea></div>
         <details class="hub-en" id="ts-en-box"><summary>الترجمة الإنجليزية (بتتملى تلقائيًا — تقدر تراجعها وتعدّلها)</summary>
           <div class="hub-fields">
@@ -197,6 +201,13 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
       <p class="dv-hint">كل بريف اتبعت من فورم «ابدأ مشروعك بريف» بيتسجل هنا فورًا، حتى لو إيميل التنبيه اتأخر أو ماوصلش. الأحدث فوق. العلامة جنب كل بريف بتقول حالة إيميل التنبيه بتاعه.</p>
       <div class="dv-btn-row"><button class="dv-btn dv-btn-line" id="br-refresh" type="button">حدّث القائمة</button></div>
       <div id="br-list"></div>
+    </section>
+
+    <section id="tab-ratings" class="hub-panel" hidden>
+      <h2 class="dv-h2">تقييمات العملاء</h2>
+      <p class="dv-hint">كل تقييم بييجي من صفحة تسليمات الأعمال بيتسجل هنا. النجوم ومتوسط التقييم بيظهروا تلقائي على الصفحة الرئيسية من التقييمات الظاهرة بس. الآراء المكتوبة مش بتنزل في «آراء العملاء» غير لما تنقلها بنفسك. تقدر تعدّل الاسم أو النص أو النجوم، أو تخفي تقييم، أو تمسحه.</p>
+      <div class="dv-btn-row"><button class="dv-btn dv-btn-line" id="rt-refresh" type="button">حدّث القائمة</button></div>
+      <div id="rt-list"></div>
     </section>
 
     <section id="tab-history" class="hub-panel" hidden>
@@ -413,7 +424,7 @@ function renderTesti(){
   el.innerHTML = data.testimonials.map(function(t){
     var miss = (t.text_en||"").trim() ? "" : '<span class="hub-enmiss">الإنجليزي ناقص</span>';
     var ghint = '<span class="hub-muted"> ('+(t.gender==="male"?"ذكر":"أنثى")+')</span>';
-    return '<div class="hub-card"><div class="hub-row"><div><strong>'+esc(t.name)+'</strong>'+ghint+miss+'<div class="hub-muted">'+esc(t.text.slice(0,120))+(t.text.length>120?"…":"")+'</div></div>'+
+    return '<div class="hub-card"><div class="hub-row"><div><strong>'+esc(t.name)+'</strong>'+(t.stars?' <span style="color:#fedb0c">'+new Array(Number(t.stars)+1).join('\u2605')+'</span>':'')+ghint+miss+'<div class="hub-muted">'+esc(t.text.slice(0,120))+(t.text.length>120?"…":"")+'</div></div>'+
       '<span><button class="dv-btn dv-btn-line" data-ts-edit="'+esc(t.name)+'" type="button">عدّل</button> '+
       '<button class="dv-btn dv-btn-line" data-ts-del="'+esc(t.name)+'" type="button">امسح</button></span></div>'+
       '<div class="hub-fields" data-ts-form="'+esc(t.name)+'" hidden>'+
@@ -423,6 +434,7 @@ function renderTesti(){
       '<input class="dv-input" data-ts-name-en="'+esc(t.name)+'" type="text" dir="ltr" placeholder="Client name in English" value="'+esc(t.name_en||"")+'">'+
       '<textarea class="dv-textarea" data-ts-text-en="'+esc(t.name)+'" rows="3" dir="ltr" placeholder="English text">'+esc(t.text_en||"")+'</textarea>'+
       '<div class="dv-btn-row" style="margin:0"><button class="dv-btn dv-btn-line" data-ts-retrans="'+esc(t.name)+'" type="button">↻ ترجم تلقائيًا من الأول</button></div>'+
+      '<div><span class="dv-label">نجوم الرأي</span> <select class="dv-input" data-ts-stars="'+esc(t.name)+'">'+[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+((Number(t.stars)||0)===n?' selected':'')+'>'+(n?n+' من ٥':'من غير نجوم')+'</option>';}).join('')+'</select></div>'+
       '<div><span class="dv-label">أيقونة العميل</span> '+
       '<label style="margin-inline-end:18px;cursor:pointer"><input type="radio" name="tsg-'+esc(t.name)+'" value="female"'+((t.gender||"female")==="female"?" checked":"")+'> أنثى</label> '+
       '<label style="cursor:pointer"><input type="radio" name="tsg-'+esc(t.name)+'" value="male"'+(t.gender==="male"?" checked":"")+'> ذكر</label></div>'+
@@ -470,8 +482,10 @@ function renderTesti(){
     if(nn===t.name && nt===t.text && nen===(t.name_en||"") && tet===(t.text_en||"")) return;
     var gf = el.querySelector('[data-ts-form="'+CSS.escape(n)+'"]');
     var gEl = gf ? gf.querySelector('input[type="radio"]:checked') : null;
-    stage({op:"testi_edit", name:t.name, new_name:nn, text:nt, name_en:nen, text_en:tet, gender:gEl?gEl.value:(t.gender||"female")}, "تعديل رأي");
-    t.name = nn; t.text = nt; t.name_en = nen; t.text_en = tet; renderTesti();
+    var stEl = el.querySelector('[data-ts-stars="'+CSS.escape(n)+'"]');
+    var stVal = stEl ? Number(stEl.value) : (Number(t.stars) || 0);
+    stage({op:"testi_edit", name:t.name, new_name:nn, text:nt, name_en:nen, text_en:tet, gender:gEl?gEl.value:(t.gender||"female"), stars:stVal}, "تعديل رأي");
+    t.name = nn; t.text = nt; t.name_en = nen; t.text_en = tet; t.stars = stVal; renderTesti();
   };});
   el.querySelectorAll("[data-ts-del]").forEach(function(b){ b.onclick = function(){
     var n = b.getAttribute("data-ts-del");
@@ -692,12 +706,79 @@ async function loadBriefs(){
   }
 }
 $("br-refresh").addEventListener("click", function(){ briefsLoaded = false; loadBriefs(); });
+var ratingsLoaded = false;
+async function loadRatings(){
+  var el = $("rt-list");
+  el.innerHTML = '<div class="hub-card hub-muted">بيحمّل…</div>';
+  try {
+    var d = await api("/api/site/ratings", {headers: hdrs()});
+    renderRatings(d.ratings || []);
+    ratingsLoaded = true;
+  } catch(e) {
+    el.innerHTML = '<div class="hub-card hub-muted">التقييمات مش متاحة دلوقتي. جرّب «حدّث القائمة».</div>';
+  }
+}
+function rtStars(n){ var s=""; for(var i=1;i<=5;i++) s += '<span style="color:'+(i<=n?"#fedb0c":"rgba(242,237,228,.25)")+'">★</span>'; return s; }
+function renderRatings(list){
+  var el = $("rt-list");
+  if (!list.length){ el.innerHTML = '<div class="hub-card hub-muted">مفيش تقييمات لسه. أول ما عميل يقيّم من صفحة التسليم هيظهر هنا.</div>'; return; }
+  el.innerHTML = list.map(function(r){
+    var when = new Date(r.created_at).toLocaleString("ar-EG");
+    return '<div class="hub-card"><div class="hub-row"><div><strong>'+rtStars(r.stars)+'</strong> '+
+      '<span class="hub-muted">'+esc(r.name || "بدون اسم")+' · '+when+(r.hidden ? ' · <b style="color:#ffb37a">مخفي من الرئيسية</b>' : '')+'</span></div>'+
+      '<span><button class="dv-btn dv-btn-line" data-rt-edit="'+r.id+'" type="button">عدّل</button> '+
+      '<button class="dv-btn dv-btn-line" data-rt-hide="'+r.id+'" data-h="'+(r.hidden?1:0)+'" type="button">'+(r.hidden?"أظهر":"اخفي")+'</button> '+
+      '<button class="dv-btn dv-btn-line" data-rt-del="'+r.id+'" type="button">امسح</button></span></div>'+
+      '<div class="hub-muted">'+esc(r.body || "(من غير نص)")+'</div>'+
+      '<div class="hub-fields" data-rt-form="'+r.id+'" hidden>'+
+      '<input class="dv-input" data-rt-name="'+r.id+'" type="text" value="'+esc(r.name || "")+'" placeholder="اسم العميل">'+
+      '<textarea class="dv-textarea" data-rt-body="'+r.id+'" rows="3">'+esc(r.body || "")+'</textarea>'+
+      '<div><span class="dv-label">النجوم</span> <select class="dv-input" data-rt-stars="'+r.id+'">'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(n===r.stars?" selected":"")+'>'+n+' من ٥</option>';}).join("")+'</select></div>'+
+      '<div class="dv-btn-row"><button class="dv-btn dv-btn-gold" data-rt-save="'+r.id+'" type="button">حفظ</button></div></div></div>';
+  }).join("");
+  el.querySelectorAll("[data-rt-edit]").forEach(function(b){ b.onclick = function(){
+    var f = el.querySelector('[data-rt-form="'+b.getAttribute("data-rt-edit")+'"]');
+    f.hidden = !f.hidden;
+  };});
+  el.querySelectorAll("[data-rt-save]").forEach(function(b){ b.onclick = async function(){
+    var id = b.getAttribute("data-rt-save"); b.disabled = true;
+    try {
+      await api("/api/site/rating-save", {method:"POST", headers:hdrs(), body:JSON.stringify({
+        id: Number(id),
+        name: el.querySelector('[data-rt-name="'+id+'"]').value,
+        body: el.querySelector('[data-rt-body="'+id+'"]').value,
+        stars: Number(el.querySelector('[data-rt-stars="'+id+'"]').value)
+      })});
+      note("اتحفظ", "التقييم اتعدّل، ومتوسط النجوم على الرئيسية بيتحدّث لوحده.");
+      loadRatings();
+    } catch(e) { note("مش اتحفظ", "حصلت مشكلة، جرّب تاني."); } finally { b.disabled = false; }
+  };});
+  el.querySelectorAll("[data-rt-hide]").forEach(function(b){ b.onclick = async function(){
+    var id = b.getAttribute("data-rt-hide"); var h = b.getAttribute("data-h") === "1" ? 0 : 1; b.disabled = true;
+    try {
+      await api("/api/site/rating-save", {method:"POST", headers:hdrs(), body:JSON.stringify({id: Number(id), hidden: !!h})});
+      note(h ? "اتخفي" : "اتظهر", h ? "التقييم اتشال من متوسط النجوم على الرئيسية." : "التقييم رجع يتحسب في متوسط النجوم.");
+      loadRatings();
+    } catch(e) { note("مش اتحفظ", "حصلت مشكلة، جرّب تاني."); } finally { b.disabled = false; }
+  };});
+  el.querySelectorAll("[data-rt-del]").forEach(function(b){ b.onclick = async function(){
+    if (!confirm("تمسح التقييم ده خالص؟")) return;
+    var id = b.getAttribute("data-rt-del"); b.disabled = true;
+    try {
+      await api("/api/site/rating-delete", {method:"POST", headers:hdrs(), body:JSON.stringify({id: Number(id)})});
+      note("اتمسح", "التقييم اتشال خالص.");
+      loadRatings();
+    } catch(e) { note("مش اتمسح", "حصلت مشكلة، جرّب تاني."); } finally { b.disabled = false; }
+  };});
+}
+$("rt-refresh").addEventListener("click", function(){ ratingsLoaded = false; loadRatings(); });
 $("hub-tabs").addEventListener("click", function(e){
   var b = e.target.closest(".hub-tab"); if(!b) return;
   document.querySelectorAll(".hub-tab").forEach(function(x){x.classList.toggle("on", x===b);});
   document.querySelectorAll(".hub-panel").forEach(function(p){ p.hidden = p.id !== "tab-"+b.getAttribute("data-tab"); });
   if (b.getAttribute("data-tab") === "briefs" && !briefsLoaded) loadBriefs();
   if (b.getAttribute("data-tab")==="deliveries" && !$("dl-frame").src) $("dl-frame").src = "../deliver/admin.html";
+  if (b.getAttribute("data-tab")==="ratings" && !ratingsLoaded) loadRatings();
   if (b.getAttribute("data-tab")==="history") renderHistory();
 });
 
@@ -838,9 +919,11 @@ $("ts-add").onclick = async function(){
   } else {
     $("ts-en-warn").hidden = true;
   }
-  stage({op:"testi_add", name:name, text:text, name_en:nameEn, text_en:textEn, gender:gender}, "رأي جديد");
-  data.testimonials.push({name:name, text:text, name_en:nameEn, text_en:textEn, gender:gender});
+  var starsNew = Number(($("ts-stars") || {}).value || 0);
+  stage({op:"testi_add", name:name, text:text, name_en:nameEn, text_en:textEn, gender:gender, stars:starsNew}, "رأي جديد");
+  data.testimonials.push({name:name, text:text, name_en:nameEn, text_en:textEn, gender:gender, stars:starsNew});
   $("ts-name").value=$("ts-text").value=$("ts-name-en").value=$("ts-text-en").value="";
+  if ($("ts-stars")) $("ts-stars").value = "0";
   gEl.checked = false;
   renderTesti();
 };
