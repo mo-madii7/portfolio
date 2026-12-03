@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معاينة: تقييم العميل محفوظ وبيعدله من صفحة التسليم</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../deliver/deliver.css?v=7">
+<style>
+.dv-rate-saved{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:rgb(254 219 12/.05);border:1px solid rgb(254 219 12/.22);border-radius:12px;padding:12px 14px}
+.dv-rate-saved-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dv-rate-saved-label{font-size:12.5px;color:rgb(242 237 228/.62)}
+.dv-rate-saved-stars{display:flex;gap:2px;font-size:20px;line-height:1;color:rgb(242 237 228/.22)}
+.dv-rate-saved-star.on{color:#fedb0c}
+.dv-rate-saved-body{margin:0;font-size:13.5px;line-height:1.8;color:rgb(242 237 228/.88);white-space:pre-wrap;word-break:break-word}
+.dv-rate-saved-name{margin:0;font-size:12.5px;font-weight:700;color:#fedb0c}
+.dv-rate-saved-note{margin:0;font-size:11.5px;color:rgb(242 237 228/.5);line-height:1.7}
+</style>
+</head>
+<body>
+<main class="dv-wrap">
+  <header class="dv-head">
+    <a class="dv-back" href="../../">← الرئيسية</a>
+    <h1 class="dv-title">استلام الأعمال</h1>
+    <p class="dv-sub">صفحة خاصة بتسليمة واحدة. الكود اللي معاك بيفتح تسليمتك بس.</p>
+    <p class="dv-sub" style="color:#fedb0c;font-size:12px">معاينة: العميل رجع لنفس صفحة التسليمة تاني فلقى تقييمه محفوظ قدامه، ومعه زرار تعديل. البيانات وهمية والإرسال شكلي بس.</p>
+  </header>
+  <section class="dv-room">
+    <div>
+      <h2 class="dv-room-title">غلاف كتاب (مثال)</h2>
+      <p class="dv-room-sub">تسليمة خاصة بـ اسم العميل</p>
+    </div>
+    <!-- client rating: 5 stars + feedback, reaches Mohamad by email, never published automatically -->
+    <section class="dv-rate" id="dv-rate" data-demo="1" data-demo-saved='{"stars":4,"name":"عميل تجريبي","body":"التصميم طلع أحلى من اللي كنت متوقعه، والتواصل كان سريع. عايز بس نسخة أعلى دقة للطباعة."}'>
+      <div class="dv-rate-top">
+        <img class="dv-rate-mark" src="../../images/mark-m.png" alt="محمد مديح" width="44" height="44" loading="lazy">
+        <div class="dv-rate-copy">
+          <h3 class="dv-rate-title" data-en="Rate the work">قيّم الشغل</h3>
+          <p class="dv-rate-sub" data-en="Pick 1 to 5 stars. Your rating and words reach Mohamad right away, and he reviews every one before it appears on the site.">اختار من نجمة لخمس نجوم. تقييمك وكلامك بيوصلوا لمحمد على طول، وهو بيراجع كل رأي قبل ما يظهر على الموقع.</p>
+        </div>
+      </div>
+      <div class="dv-rate-saved" id="dv-rate-saved" hidden>
+        <div class="dv-rate-saved-head">
+          <span class="dv-rate-saved-label" data-en="Your rating">تقييمك</span>
+          <span class="dv-rate-saved-stars" id="dv-rate-saved-stars" aria-hidden="true"></span>
+        </div>
+        <p class="dv-rate-saved-body" id="dv-rate-saved-body" hidden></p>
+        <p class="dv-rate-saved-name" id="dv-rate-saved-name" hidden></p>
+        <p class="dv-rate-saved-note" id="dv-rate-saved-note" data-en="Your rating is saved with Mohamad, and you can change it any time while the delivery is open.">تقييمك محفوظ عند محمد، وتقدر تعدله في أي وقت خلال وقت التسليمة.</p>
+        <button type="button" class="dv-btn dv-btn-ghost dv-btn-sm" id="dv-rate-edit" data-en="Edit my rating">عدّل تقييمك</button>
+      </div>
+      <div class="dv-stars" id="dv-stars" role="radiogroup" aria-label="التقييم من ١ لـ ٥">
+        <button type="button" class="dv-star" data-v="1" role="radio" aria-checked="false" aria-label="نجمة 1 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="2" role="radio" aria-checked="false" aria-label="نجمة 2 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="3" role="radio" aria-checked="false" aria-label="نجمة 3 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="4" role="radio" aria-checked="false" aria-label="نجمة 4 من ٥">★</button>
+        <button type="button" class="dv-star" data-v="5" role="radio" aria-checked="false" aria-label="نجمة 5 من ٥">★</button>
+      </div>
+      <p class="dv-rate-picked" id="dv-rate-picked" hidden></p>
+      <div class="dv-rate-more" id="dv-rate-more" hidden>
+        <label class="dv-label" for="dv-rate-name" data-en="Your name (optional)">اسمك (اختياري)</label>
+        <input class="dv-input" id="dv-rate-name" maxlength="80" autocomplete="off">
+        <label class="dv-label" for="dv-rate-body" data-en="Your feedback (optional)">رأيك (اختياري)</label>
+        <textarea class="dv-textarea" id="dv-rate-body" maxlength="1000" data-en-placeholder="What did you like, and what could be better?"></textarea>
+        <div class="dv-btn-row">
+          <button class="dv-btn dv-btn-gold" type="button" id="dv-rate-send" data-en="Send rating">إرسال التقييم</button>
+        </div>
+        <p class="dv-hint" id="dv-rate-msg" hidden></p>
+      </div>
+      <div class="dv-rate-done" id="dv-rate-done" hidden>
+        <div class="dv-rate-done-title" data-en="Thanks, your rating reached Mohamad">شكرًا، تقييمك وصل محمد</div>
+        <div class="dv-rate-done-sub" id="dv-rate-done-sub"></div>
+        <button type="button" class="dv-btn dv-btn-ghost dv-btn-sm" id="dv-rate-again" data-en="Change my rating">عدّل تقييمك</button>
+      </div>
+    </section>
+
+    <div class="dv-count">
+      <div class="dv-count-time">23:41:07</div>
+      <div class="dv-count-label">الوقت المتبقي لاستخدام الكود وتحميل الملفات</div>
+    </div>
+    <dl class="dv-facts">
+      <div><dt>العميل</dt><dd>اسم العميل</dd></div>
+      <div><dt>المحتوى</dt><dd>3 ملفات — نسخ أصلية</dd></div>
+      <div><dt>إنشاء التسليمة</dt><dd>٣ ديسمبر ٢٠٢٦، ١١:٥٩ م</dd></div>
+    </dl>
+    <section>
+      <h3 class="dv-h2">الملفات</h3>
+      <div class="dv-grid">
+        <figure class="dv-cell"><div class="dv-pdf">PDF</div><figcaption>cover-front.pdf (2.1 ميجا) — تحميل</figcaption></figure>
+        <figure class="dv-cell"><div class="dv-pdf">PDF</div><figcaption>cover-back.pdf (1.8 ميجا) — تحميل</figcaption></figure>
+        <figure class="dv-cell"><div class="dv-pdf">PDF</div><figcaption>cover-print.pdf (6.4 ميجا) — تحميل</figcaption></figure>
+      </div>
+    </section>
+  </section>
+</main>
+<script src="rating.js?v=1"></script>
+<script>(function(){if(location.search.indexOf("edit=1")>-1){setTimeout(function(){var b=document.getElementById("dv-rate-edit");if(b)b.click();},400);}})();</script>
+</body>
+</html>
