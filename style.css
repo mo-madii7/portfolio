@@ -1777,7 +1777,7 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
 }
 /* desktop: the ratings summary under client reviews sits centred with real room from the edges */
 @media (min-width:721px){
-  .pf-rate-sum{max-width:760px;margin-inline:auto;margin-top:26px;padding:20px 24px}
+  .pf-rate-sum{margin-inline:28px;margin-block:40px;padding:26px 24px}
   .pf-rate-head{justify-content:center;text-align:center}
   .pf-rate-headmeta{align-items:center}
   .pf-rate-bars{margin-inline:auto;max-width:420px}
