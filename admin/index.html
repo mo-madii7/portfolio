@@ -205,7 +205,7 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
 
     <section id="tab-ratings" class="hub-panel" hidden>
       <h2 class="dv-h2">تقييمات العملاء</h2>
-      <p class="dv-hint">كل تقييم بييجي من صفحة تسليمات الأعمال بيتسجل هنا. النجوم ومتوسط التقييم بيظهروا تلقائي على الصفحة الرئيسية من التقييمات الظاهرة بس. الآراء المكتوبة مش بتنزل في «آراء العملاء» غير لما تنقلها بنفسك. تقدر تعدّل الاسم أو النص أو النجوم، أو تخفي تقييم، أو تمسحه.</p>
+      <p class="dv-hint">كل تقييم بييجي من صفحة تسليمات الأعمال بيتسجل هنا. النجوم ومتوسط التقييم بيظهروا تلقائي على الصفحة الرئيسية من التقييمات الظاهرة بس. الآراء المكتوبة مش بتنزل في «آراء العملاء» غير لما تنقلها بنفسك بزر «انشر في آراء العملاء». تقدر تعدّل الاسم أو النص أو النجوم، أو تخفي تقييم، أو تمسحه.</p>
       <div class="dv-btn-row"><button class="dv-btn dv-btn-line" id="rt-refresh" type="button">حدّث القائمة</button></div>
       <div id="rt-list"></div>
     </section>
@@ -726,7 +726,8 @@ function renderRatings(list){
     var when = new Date(r.created_at).toLocaleString("ar-EG");
     return '<div class="hub-card"><div class="hub-row"><div><strong>'+rtStars(r.stars)+'</strong> '+
       '<span class="hub-muted">'+esc(r.name || "بدون اسم")+' · '+when+(r.hidden ? ' · <b style="color:#ffb37a">مخفي من الرئيسية</b>' : '')+'</span></div>'+
-      '<span><button class="dv-btn dv-btn-line" data-rt-edit="'+r.id+'" type="button">عدّل</button> '+
+      '<span>'+(String(r.body||"").trim() ? '<button class="dv-btn dv-btn-gold" data-rt-pub="'+r.id+'" type="button">انشر في آراء العملاء</button> ' : '')+
+      '<button class="dv-btn dv-btn-line" data-rt-edit="'+r.id+'" type="button">عدّل</button> '+
       '<button class="dv-btn dv-btn-line" data-rt-hide="'+r.id+'" data-h="'+(r.hidden?1:0)+'" type="button">'+(r.hidden?"أظهر":"اخفي")+'</button> '+
       '<button class="dv-btn dv-btn-line" data-rt-del="'+r.id+'" type="button">امسح</button></span></div>'+
       '<div class="hub-muted">'+esc(r.body || "(من غير نص)")+'</div>'+
@@ -739,6 +740,27 @@ function renderRatings(list){
   el.querySelectorAll("[data-rt-edit]").forEach(function(b){ b.onclick = function(){
     var f = el.querySelector('[data-rt-form="'+b.getAttribute("data-rt-edit")+'"]');
     f.hidden = !f.hidden;
+  };});
+  el.querySelectorAll("[data-rt-pub]").forEach(function(b){ b.onclick = async function(){
+    var id = String(b.getAttribute("data-rt-pub"));
+    var r = list.filter(function(x){ return String(x.id)===id; })[0];
+    if (!r) return;
+    var tb = document.querySelector('.hub-tab[data-tab="testi"]');
+    if (tb) tb.click();
+    $("ts-name").value = r.name || "";
+    $("ts-text").value = r.body || "";
+    if ($("ts-stars")) $("ts-stars").value = String(r.stars || 0);
+    if ($("ts-name-en")) $("ts-name-en").value = "";
+    if ($("ts-text-en")) $("ts-text-en").value = "";
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="ts-gender"]'), function(x){ x.checked = false; });
+    if ($("ts-en-box")) $("ts-en-box").open = true;
+    note("اتنقل للفورم", "الفورم اتعبّى بالاسم والنص والنجوم. اختار ذكر/أنثى، راجع الترجمة الإنجليزية، وبعدها دوس «جهّز الرأي للنشر».");
+    var t = $("tab-testi"); if (t) t.scrollIntoView({block:"start"});
+    if (busy) return;
+    busy = true;
+    var failed = await autoFillEn($("ts-name").value.trim(), $("ts-text").value.trim(), $("ts-name-en"), $("ts-text-en"));
+    busy = false;
+    if (failed) note("الترجمة", "الترجمة الإنجليزية ما كملتش — اكتبها بإيدك أو جرّب زرار الترجمة في الفورم.");
   };});
   el.querySelectorAll("[data-rt-save]").forEach(function(b){ b.onclick = async function(){
     var id = b.getAttribute("data-rt-save"); b.disabled = true;
