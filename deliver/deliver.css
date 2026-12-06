@@ -197,3 +197,19 @@ select.dv-input{appearance:auto}
   .dv-rate-picked,.dv-hint{text-align:center}
   .dv-rate-saved{align-items:center;text-align:center}
 }
+
+/* قسم أكواد تفعيل البلاجن */
+.mo-cs{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.mo-cs-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;
+  border:1px solid rgb(242 237 228/.14);border-radius:14px;padding:14px 16px}
+.mo-cs-form .dv-label{margin:0 0 6px}
+.mo-cs-form .dv-btn{min-height:44px}
+.mo-cs-msg{font-size:13px;color:#8fe0a2;min-height:18px}
+.mo-cs-msg.bad{color:#ff9a9a}
+.mo-cs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mo-cs-main{min-width:0}
+.mo-cs-code{direction:ltr;text-align:left;font-weight:800;letter-spacing:1.2px;color:#fedb0c;font-size:15px}
+.mo-cs-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mo-cs-pill{font-size:11.5px;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px rgb(242 237 228/.2);color:rgb(242 237 228/.7)}
+.mo-cs-pill.on{color:#8fe0a2;box-shadow:inset 0 0 0 1px rgb(143 224 162/.45)}
+.mo-cs-pill.off{color:#ff9a9a;box-shadow:inset 0 0 0 1px rgb(255 154 154/.4)}
