@@ -1,0 +1,19 @@
+{
+  "updated": "2026-12-06T18:30:00+02:00",
+  "apps": {
+    "client": {
+      "app_name": "Mo-Client",
+      "code": 2,
+      "name": "1.1",
+      "url": "https://mo-madii7.github.io/portfolio/app/mo-client.apk",
+      "notes": "حدّث عشان تاخد آخر تحسينات التطبيق."
+    },
+    "admin": {
+      "app_name": "MO Admin",
+      "code": 2,
+      "name": "1.1",
+      "url": "https://drive.google.com/file/d/1nLUy14tYrBlYog_Pc0z4iIArwX5REFSm/view?usp=drivesdk",
+      "notes": "نسخة جديدة من تطبيق اللوحة فيها قسم الأكواد."
+    }
+  }
+}
