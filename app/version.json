@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-07T00:20:00+02:00",
+  "updated": "2026-12-06T18:30:00+02:00",
   "apps": {
     "client": {
       "app_name": "Mo-Client",
-      "code": 3,
-      "name": "1.2",
+      "code": 2,
+      "name": "1.1",
       "url": "https://mo-madii7.github.io/portfolio/app/mo-client.apk",
-      "notes": "نسخة تجريبية للتأكد إن التنبيه بيوصل — مش لازم تحدّث دلوقتي."
+      "notes": "حدّث عشان تاخد آخر تحسينات التطبيق."
     },
     "admin": {
       "app_name": "MO Admin",
