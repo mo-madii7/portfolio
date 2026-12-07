@@ -1,0 +1,9 @@
+{
+ "version": "0.2.24",
+ "notes": "إصلاح فحص صلاحية الكتابة (كان بيفشل دايمًا وبيطلع بانر مش صحيح)، ولوج جانبي بيسجل المسار والنتيجة، والإنستولر بياخد الملكية قبل ما يدي الصلاحية.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip",
+ "setup": "https://mo-madii7.github.io/portfolio/plugin/2-MO-Plugin-Setup-2026-12-07-0.2.24.zip",
+ "size": 400708,
+ "sha256": "1a2e1da11be06a7869b55d823d7ad087b40b474c7a72d0b202103cecefbd96ef",
+ "updated": "2026-12-07"
+}
