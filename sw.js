@@ -29,6 +29,7 @@ self.addEventListener("fetch", function (e) {
   try { url = new URL(req.url); } catch (x) { return; }
   if (url.origin !== self.location.origin) return;   // worker API, fonts, anything external
   if (url.pathname.indexOf("/api/") !== -1) return;
+  if (url.pathname.indexOf("version.json") !== -1) return;   // always live: the plugin version must never come from the cache
 
   if (req.mode === "navigate") {
     e.respondWith(
