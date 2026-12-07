@@ -24,7 +24,7 @@
     <div class="ver" id="ver">الإصدار …</div>
 
     <a class="btn" href="MO-FIX.bat" download>نزّل المثبّت (MO-FIX.bat)</a>
-    <a class="sub" href="MO-Plugin-0.2.29.zip" download>الكود فقط — لو البانل بيعرض تحديث</a>
+    <a class="sub" id="codeLink" href="MO-Plugin-latest.zip" download>الكود فقط — لو البانل بيعرض تحديث</a>
 
     <ol>
       <li><b>اقفل فوتوشوب</b> الأول.</li>
@@ -40,6 +40,7 @@
 <script>
 fetch('version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
   if(d&&d.version){document.getElementById('ver').textContent='الإصدار '+d.version;}
+  if(d&&d.zip){document.getElementById('codeLink').href=d.zip;}
 }).catch(function(){document.getElementById('ver').textContent='أحدث إصدار';});
 </script>
 </body>

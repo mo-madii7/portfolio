@@ -1,9 +1,9 @@
 ﻿#Requires -Version 5.0
 <#
-  MO PLUGIN - إصلاح وتثبيت (0.2.26)
+  MO PLUGIN - إصلاح وتثبيت
   يتشغّل كأدمن. بيعمل أربع حاجات:
    1. بيلاقي كل نسخ البلجن اللي فوتوشوب ممكن يقراها، ويشيل (أو يعطّل) كل نسخة برّه AppData.
-   2. بينزّل MO-Plugin-latest.zip ويفكّه ويدمجه في نسخة AppData (المكتبة والخطوط بتفضل مكانها).
+   2. بيقرا version.json من السيرفر، بينزّل النسخة اللي فيه (وبيتأكد من الحجم والبصمة)، ويفكّها ويدمجها في نسخة AppData (المكتبة والخطوط بتفضل مكانها).
    3. بيدي المستخدم الحالي صلاحية كاملة على مجلد البلجن.
    4. بيتأكد إن الكتابة شغالة، ويطبع سطر واحد في الآخر: تم — أو سبب الفشل.
   كل خطوة بتتكتب في %TEMP%\mo-write-check.log
@@ -11,7 +11,7 @@
 
 $ErrorActionPreference = 'Continue'
 $BUNDLE = 'com.madih.panel'
-$ZIPURL = 'https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip'
+$MANIFESTURL = 'https://mo-madii7.github.io/portfolio/plugin/version.json'
 $SELFURL = 'https://mo-madii7.github.io/portfolio/plugin/MO-FIX.ps1'
 $TAG = 'fix'
 
@@ -174,16 +174,44 @@ if ($stuck.Count -gt 0) {
 $tmp = Join-Path $env:TEMP ('mo-fix-' + $stamp)
 try { New-Item -ItemType Directory -Force -Path $tmp | Out-Null } catch { Fail 'مش قادر أعمل مجلد مؤقت في %TEMP%'; return }
 $zip = Join-Path $tmp 'code.zip'
-Write-Host '  بينزّل آخر نسخة...' -ForegroundColor Cyan
+
+# آخر نسخة بتتقرا من version.json — مفيش لينك نسخة مثبّت في السكربت
+Write-Host '  بيقرا آخر إصدار من السيرفر...' -ForegroundColor Cyan
+$man = $null
+for ($attempt = 1; $attempt -le 3 -and -not $man; $attempt++) {
+  try {
+    $raw = (Invoke-WebRequest -UseBasicParsing -Uri ($MANIFESTURL + '?t=' + (Get-Date).Ticks) -TimeoutSec 60).Content
+    $man = $raw | ConvertFrom-Json
+  } catch { Log ('manifest try ' + $attempt + ' failed: ' + $_.Exception.Message); Start-Sleep -Seconds 2 }
+}
+if (-not $man -or -not $man.zip -or -not $man.version) {
+  Fail 'مش قادر أقرا version.json من السيرفر، فمش هنزّل حاجة عشان منرجعش لنسخة قديمة. اتأكد من النت وجرّب تاني.'
+  return
+}
+$ZIPURL = [string]$man.zip
+$wantVer = [string]$man.version
+$wantSha = ([string]$man.sha256).ToLower()
+$wantSize = 0
+try { $wantSize = [int]$man.size } catch { }
+Log ('manifest version=' + $wantVer + ' size=' + $wantSize + ' zip=' + $ZIPURL)
+
+Write-Host ('  بينزّل النسخة ' + $wantVer + '...') -ForegroundColor Cyan
 $got = $false
 for ($attempt = 1; $attempt -le 3 -and -not $got; $attempt++) {
   try {
-    Invoke-WebRequest -UseBasicParsing -Uri ($ZIPURL + '?t=' + (Get-Date).Ticks) -OutFile $zip -TimeoutSec 120
-    if ((Get-Item -LiteralPath $zip).Length -gt 50000) { $got = $true }
+    Invoke-WebRequest -UseBasicParsing -Uri ($ZIPURL + '?t=' + (Get-Date).Ticks) -OutFile $zip -TimeoutSec 180
+    $len = (Get-Item -LiteralPath $zip).Length
+    if ($len -lt 50000) { throw ('الملف صغير (' + $len + ' بايت)') }
+    if ($wantSize -gt 0 -and $len -ne $wantSize) { throw ('الحجم ' + $len + ' مش زي اللي في version.json (' + $wantSize + ')') }
+    if ($wantSha) {
+      $gotSha = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+      if ($gotSha -ne $wantSha) { throw ('البصمة مختلفة: ' + $gotSha) }
+    }
+    $got = $true
   } catch { Log ('download try ' + $attempt + ' failed: ' + $_.Exception.Message); Start-Sleep -Seconds 2 }
 }
-if (-not $got) { Fail 'تنزيل MO-Plugin-latest.zip فشل. اتأكد من النت وجرّب تاني.'; return }
-Log ('downloaded ' + $zip + ' ' + (Get-Item -LiteralPath $zip).Length + ' bytes')
+if (-not $got) { Fail ('تنزيل ' + $wantVer + ' فشل أو الملف مش مطابق للي في version.json. اتأكد من النت وجرّب تاني.'); return }
+Log ('downloaded ' + $zip + ' ' + (Get-Item -LiteralPath $zip).Length + ' bytes version=' + $wantVer)
 
 $src = Join-Path $tmp 'x'
 try {
@@ -244,6 +272,7 @@ try {
   if ($t -match 'PANEL_BUILD\s*=\s*[^0-9]*([0-9]+\.[0-9]+\.[0-9]+)') { $build = $matches[1] }
 } catch { }
 
+if ($wantVer -and $build -ne $wantVer) { Log ('build mismatch: installed=' + $build + ' expected=' + $wantVer) }
 $left = @(Find-Copies)
 $outside = @($left | Where-Object { -not ($appdataRoot -and ($_ -like ($appdataRoot + '\*'))) })
 foreach ($l in $left) { Log ('copy after install: ' + $l) }
