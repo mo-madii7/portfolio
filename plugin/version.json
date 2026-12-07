@@ -1,9 +1,9 @@
 {
- "version": "0.2.24",
- "notes": "إصلاح فحص صلاحية الكتابة (كان بيفشل دايمًا وبيطلع بانر مش صحيح)، ولوج جانبي بيسجل المسار والنتيجة، والإنستولر بياخد الملكية قبل ما يدي الصلاحية.",
+ "version": "0.2.25",
+ "notes": "مسار الفكرة بقى من كلامك: البلجن بيقرا فكرتك ويوريك اللي ناقص فيها بس (كاميرا · إضاءة · كادر · لينس · تكوين · زاوية · واقعية)، وأي حاجة موجودة في كلامك مبيتسألش عنها.",
  "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip",
- "setup": "https://mo-madii7.github.io/portfolio/plugin/2-MO-Plugin-Setup-2026-12-07-0.2.24.zip",
- "size": 400708,
- "sha256": "1a2e1da11be06a7869b55d823d7ad087b40b474c7a72d0b202103cecefbd96ef",
+ "setup": "https://mo-madii7.github.io/portfolio/plugin/2-MO-Plugin-Setup-2026-12-07-0.2.25.zip",
+ "size": 406587,
+ "sha256": "19114619c417a1852ab70059927050cad9e360804eb05383a38d832b2d011d0b",
  "updated": "2026-12-07"
 }
