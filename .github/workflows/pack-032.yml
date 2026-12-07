@@ -1,0 +1,30 @@
+name: pack-032
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the package
+        run: |
+          set -e
+          cat plugin/zip32.p0 plugin/zip32.p1 plugin/zip32.p2 | base64 -d > plugin/MO-Plugin-0.2.32.zip
+          echo "f2978f0c73c663741b828ff40cbda10bb15301c111e0408ff588cedb25700f85  plugin/MO-Plugin-0.2.32.zip" | sha256sum -c -
+          test "$(stat -c%s plugin/MO-Plugin-0.2.32.zip)" = "434779"
+          cp plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.31.zip
+          echo "9251587363cb60bab36a6b636f4720ea1016c5c2b3b2c0063a3b738aed38372b  plugin/MO-Plugin-rollback-0.2.31.zip" | sha256sum -c -
+          cp plugin/MO-Plugin-0.2.32.zip plugin/MO-Plugin-latest.zip
+          sha256sum plugin/MO-Plugin-0.2.32.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.31.zip
+          ls -l plugin/MO-Plugin-0.2.32.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.31.zip
+      - name: Commit and clean up
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugin/MO-Plugin-0.2.32.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.31.zip
+          git rm -q plugin/zip32.p0 plugin/zip32.p1 plugin/zip32.p2 .github/workflows/pack-032.yml
+          git commit -m "Publish MO plugin 0.2.32"
+          git push
