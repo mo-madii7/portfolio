@@ -1,9 +1,0 @@
-{
- "version": "0.2.21",
- "notes": "كونتور جديد، كل كروت الرئيسية بقت على شكل واحد، إصلاح عدّ المكتبة وزرار إيقاف التحميل، وشيل سطر النسخة وسطر مسار المكتبة من الشاشة.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip",
- "setup": "https://mo-madii7.github.io/portfolio/plugin/2-MO-Plugin-Setup-2026-12-07-0.2.21.zip",
- "size": 398450,
- "sha256": "fe1a5bd990847ce0e5d6fb5af26d40bc41cf782de306c2fc726aaec548e8b7fd",
- "updated": "2026-12-07"
-}
