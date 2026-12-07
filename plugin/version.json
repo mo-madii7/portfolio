@@ -1,9 +1,9 @@
 {
- "version": "0.2.26",
- "notes": "الاختيارات بقت أوسع: إضاءة ١٤ · كاميرا ٧ · لينس ٩ · كادر ٨ · تكوين ٨ · زاوية ٦ · واقعية ٥. وكمان البلجن بقى يكتب لوج في فولدر %TEMP% اسمه mo-write-check.log فيه المسار اللي البانل محمّل منه ونتيجة الكتابة وأي نسخة تانية للبلجن على الجهاز.",
+ "version": "0.2.28",
+ "notes": "البرومبت بالإنجليزي: في صفحة الفكرة تختار لغة البرومبت (عربي / English). الإنجليزي بيقسّم البرومبت لأقسام: SUBJECT / ENVIRONMENT / LIGHTING / CAMERA & LENS / COMPOSITION & FRAMING / MATERIALS & TEXTURE / COLOR PALETTE / SCALE & ANATOMY LOCKS / NEGATIVES، والموضوع بيفضل بكلامك العربي زي ما كتبته. وبانر «مجلد البلجن مش قابل للكتابة» الكداب اتشال: مفيش فحص بيطلع لوحده، والبانر بيظهر بس لما تحديث حقيقي يفشل ومعاه السبب في mo-write-check.log.",
  "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-FIX.bat",
- "size": 409128,
- "sha256": "12f7112ebc3a8c33b27a4010900a742303337af2553aaf2d14d593f151bb14c4",
+ "size": 417522,
+ "sha256": "d7618a5fb0fa604a3121a805cead3d336e8b322b6b385af693108ccb83f8f7c4",
  "updated": "2026-12-07"
 }
