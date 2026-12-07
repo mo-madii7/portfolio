@@ -1,9 +1,0 @@
-{
- "version": "0.2.20",
- "notes": "أكشنات جديدة كتير (بشرة، عيون، أسنان، شعر، إضاءة، ألوان، تفاصيل، خلفية، تسليم) كلها على لايرات منفصلة، واختيار المنصة بقى بيطلع نسخة لكل موديل في كل شاشة فيها برومبت، وإصلاح البحث في المكتبة، وشيل سطور التشخيص من الشاشة.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip",
- "setup": "https://github.com/mo-madii7/portfolio/releases/download/setup-latest/MO-Plugin-Setup-2026-12-07-0.2.20.zip",
- "size": 393877,
- "sha256": "eed3ee2fa34df0c7e58f16b65a22b6f4728d232b22bcac714e2d4ec9521dcb64",
- "updated": "2026-12-07"
-}
