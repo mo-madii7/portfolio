@@ -1,9 +1,0 @@
-{
- "version": "0.2.22",
- "notes": "كونتور، كروت الرئيسية بقت على شكل واحد، إصلاح عدّ المكتبة وزرار إيقاف التحميل، شيل سطر النسخة وسطر مسار المكتبة، والفكرة بقت تبني مشهد مصوّر بدل ما تنسخ الكلام، والـSetup بيدي صلاحية الكتابة على مجلد البانل ويتأكد منها.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip",
- "setup": "https://mo-madii7.github.io/portfolio/plugin/7-MO-Plugin-Setup-2026-12-07-0.2.22.zip",
- "size": 400147,
- "sha256": "ff1e92e94dcc074b57a479080d65df7de0b616c95a505ca3b3b64b12d0191d45",
- "updated": "2026-12-07"
-}
