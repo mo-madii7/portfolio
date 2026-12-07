@@ -1,0 +1,31 @@
+name: pack-bats
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the batch files as ASCII + CRLF
+        run: |
+          set -e
+          base64 -d plugin/MO-FIX.bat.b64 > plugin/MO-FIX.bat
+          echo "7d5c90fcff4a3c5cfe1603172d479b7095e0631e608e342d66d9387a2738bb2c  plugin/MO-FIX.bat" | sha256sum -c -
+          base64 -d plugin/MO-LIB-CHECK.bat.b64 > plugin/MO-LIB-CHECK.bat
+          echo "b37686613dcf612263ca598b697e6e75a8cfe21de38fad8b9c32963cf6c50f92  plugin/MO-LIB-CHECK.bat" | sha256sum -c -
+          base64 -d plugin/MO-Plugin-Installer.bat.b64 > plugin/MO-Plugin-Installer.bat
+          echo "47313f55efa4abd22ab50f315daf79a313ff0f3ed8ed235ee9fb4a64734d5856  plugin/MO-Plugin-Installer.bat" | sha256sum -c -
+          for f in plugin/MO-FIX.bat plugin/MO-LIB-CHECK.bat plugin/MO-Plugin-Installer.bat; do
+            echo "$f crlf=$(grep -c $'\r' "$f") lines=$(wc -l < "$f")"
+          done
+      - name: Commit and clean up
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugin/MO-FIX.bat plugin/MO-LIB-CHECK.bat plugin/MO-Plugin-Installer.bat
+          git rm -q plugin/MO-FIX.bat.b64 plugin/MO-LIB-CHECK.bat.b64 plugin/MO-Plugin-Installer.bat.b64 .github/workflows/pack-bats.yml
+          git commit -m "Batch files: ASCII + CRLF"
+          git push
