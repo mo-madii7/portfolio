@@ -1,9 +1,0 @@
-{
- "version": "0.2.19",
- "notes": "أكشنات المكتبة اللي كانت بتطلّع رسالة فوتوشوب اتشالت من القايمة، وتشغيل الأكشنات اتصلّح: الضغطة التانية بقت تشتغل، ولو المجموعة مش موجودة البانل بيقول الأسماء الحقيقية اللي لقاها بدل رسالة فوتوشوب.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-latest.zip",
- "setup": "https://github.com/mo-madii7/portfolio/releases/download/setup-latest/MO-Plugin-Setup-2026-12-07-0.2.19.zip",
- "size": 387639,
- "sha256": "9a1d8325ca8263f6ad4ed96c51bb81e0a9680b44eaa61cfe4a4c1e1d73bd16d1",
- "updated": "2026-12-07"
-}
