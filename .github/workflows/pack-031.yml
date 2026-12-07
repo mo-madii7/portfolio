@@ -1,0 +1,36 @@
+name: pack-031
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the package and the scripts
+        run: |
+          set -e
+          cat plugin/zip31.p1 plugin/zip31.p2 plugin/zip31.p3 | base64 -d > plugin/MO-Plugin-0.2.31.zip
+          echo "9251587363cb60bab36a6b636f4720ea1016c5c2b3b2c0063a3b738aed38372b  plugin/MO-Plugin-0.2.31.zip" | sha256sum -c -
+          test "$(stat -c%s plugin/MO-Plugin-0.2.31.zip)" = "433620"
+          cp plugin/MO-Plugin-0.2.31.zip plugin/MO-Plugin-latest.zip
+          curl -sL "https://raw.githubusercontent.com/mo-madii7/portfolio/main/plugin/MO-Plugin-latest.zip" -o /tmp/prev.zip
+          echo "d7618a5fb0fa604a3121a805cead3d336e8b322b6b385af693108ccb83f8f7c4  /tmp/prev.zip" | sha256sum -c -
+          cp /tmp/prev.zip plugin/MO-Plugin-rollback-0.2.28.zip
+          base64 -d plugin/MO-FIX.ps1.b64 > plugin/MO-FIX.ps1
+          echo "45b08cc7956f0705324d1ea2b32273fe25b05b3de7ce40845b7b79c7bce6b735  plugin/MO-FIX.ps1" | sha256sum -c -
+          base64 -d plugin/index.html.b64 > plugin/index.html
+          echo "ae64d0be2a19e7aa17aba2c47c9a1779e7ab75e350131b41ee2c21a51934660d  plugin/index.html" | sha256sum -c -
+          head -c 3 plugin/MO-FIX.ps1 | xxd | head -1
+          ls -l plugin/MO-Plugin-0.2.31.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.28.zip plugin/MO-FIX.ps1 plugin/index.html
+          sha256sum plugin/MO-Plugin-0.2.31.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.28.zip
+      - name: Commit and clean up
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugin/MO-Plugin-0.2.31.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.28.zip plugin/MO-FIX.ps1 plugin/index.html
+          git rm -q plugin/zip31.p1 plugin/zip31.p2 plugin/zip31.p3 plugin/MO-FIX.ps1.b64 plugin/index.html.b64 .github/workflows/pack-031.yml
+          git commit -m "Publish MO plugin 0.2.31; installer reads version.json"
+          git push
