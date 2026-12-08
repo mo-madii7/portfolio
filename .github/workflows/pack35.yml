@@ -1,0 +1,26 @@
+name: pack35
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ pack:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      cat plugin/z35.p00 plugin/z35.p01 plugin/z35.p02 plugin/z35.p03 | base64 -d > plugin/MO-Plugin-0.2.35.zip
+      echo "41bc6fb64479f9537aa69648994ede1ce86b004a526c1fc183c08fb11bfb45f6 plugin/MO-Plugin-0.2.35.zip" | sha256sum -c -
+      test "$(stat -c%s plugin/MO-Plugin-0.2.35.zip)" = "456569"
+      cp plugin/MO-Plugin-0.2.33.zip plugin/MO-Plugin-rollback-0.2.33.zip
+      cp plugin/MO-Plugin-0.2.35.zip plugin/MO-Plugin-latest.zip
+  - run: |
+      set -e
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add plugin/MO-Plugin-0.2.35.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.33.zip
+      git rm -q plugin/z35.p00 plugin/z35.p01 plugin/z35.p02 plugin/z35.p03 .github/workflows/pack35.yml
+      git rm -q --ignore-unmatch plugin/MO-Plugin-0.2.34.zip .github/workflows/ver34.yml
+      git commit -m "Publish MO plugin 0.2.35"
+      git push
