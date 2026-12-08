@@ -1,9 +1,9 @@
 {
- "version": "0.2.49",
- "notes": "أشكال المكتبة بقت جوه البلجن: ١٨ شكل متجه (إطارات وشارات وأسهم وأنماط) بتنزل مع التحديث، وبانل المكتبة بيعرضها ويحطها في التصميم كلاير متجه.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.49.zip",
+ "version": "0.2.50",
+ "notes": "البانل بقى إنجليزي كامل: كل الأسماء والأزرار والملاحظات ورسايل الحالة والأخطاء في كل الصفحات بقت في جدول ترجمة واحد، والزرار اللي فوق بيبدّل بين العربي والإنجليزي في أي وقت من غير ما تقفل البانل.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.50.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 548570,
- "sha256": "86ea3a1ffba274e85a39c8ddbc16d5e4c40675a6fc6736b10c75c2183b5e7eff",
+ "size": 557191,
+ "sha256": "7eebfb5386843bd40b1b7d8b3bbae14458b8afdfe8a9eafb64227110784d11b4",
  "updated": "2026-12-08"
 }
