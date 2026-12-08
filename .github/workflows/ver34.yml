@@ -1,0 +1,23 @@
+name: ver34
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ ver:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      python3 -c "import json;d={'version':'0.2.34','notes':'زرار «ريتاتش بشرة» بقى بينسخ برومبت البشرة الكامل على طول بدل الشوية سطور، ومعاه قفل صريح على الهوية وعلى أبعاد الصورة والريزوليوشن، وقفل على شكل الوجه من غير أي تغيير.','zip':'https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.34.zip','setup':'https://mo-madii7.github.io/portfolio/plugin/MO-FIX.bat','size':456084,'sha256':'479c6a7bee0fb1e51e44f30bf7fd2c71ff55fb8674b29c39bc14b56fec4d555d','updated':'2026-12-08'};open('plugin/version.json','w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False,indent=1)+chr(10))"
+      python3 -c "import json;json.load(open('plugin/version.json',encoding='utf-8'))"
+      grep -q '0.2.34' plugin/version.json
+  - run: |
+      set -e
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add plugin/version.json
+      git rm -q .github/workflows/ver34.yml
+      git commit -m "version.json 0.2.34"
+      git push
