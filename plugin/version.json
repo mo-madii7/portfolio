@@ -1,9 +1,9 @@
 {
- "version": "0.2.44",
- "notes": "رسالة بعد التحديث بقت سطر واحد قصير من غير مسار ومن غير زرار تنزيل. اقفل فوتوشوب وافتحه تاني عشان النسخة الجديدة تشتغل.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.44.zip",
+ "version": "0.2.45",
+ "notes": "اتشال الفحص التلقائي وزرار «تجربة الأكشنات» من البانل. باقي الأكشنات وبرومبتات الريتاتش زي ما هي، وكل أكشن لسه بيقول خطأه بنفسه.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.45.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 489983,
- "sha256": "914ca36bd482b52eabfc1b0f52e3b441a79544ae0632b5384499d62a1b0fe32a",
+ "size": 479864,
+ "sha256": "a2c2677050ce74a4fe78e6727e6c269fd26e4527bb8c46dcba151dc67edfdf96",
  "updated": "2026-12-08"
 }
