@@ -1,0 +1,18 @@
+name: del37
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ del:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git rm -q --ignore-unmatch plugin/z37.p00 plugin/z37.p01 plugin/z37.p02
+      git rm -q .github/workflows/del37.yml
+      git commit -m "Remove unused upload parts"
+      git push
