@@ -1,9 +1,9 @@
 {
- "version": "0.2.42",
- "notes": "اتشال أمر Equalize من الكشف التلقائي عن الوش وبقى بدله ضبط ليفلز بقيم محسوبة. الفحص التلقائي بقى بيسمّي كل نداء مش شغّال بالاسم بدل ما يعرض رسالة فوتوشوب الخام. وتحت «برومبتات الريتاتش» اتحط الكلام اللي وافقت عليه عن ترتيب التلات برومبتات.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.42.zip",
+ "version": "0.2.43",
+ "notes": "الكشف التلقائي عن الوش بقى من غير مسارات شغل، وبيستعمل قناة وتحديد بس. وفي الفحص التلقائي اتبدّل بند المسار ببند تقاطع التحديد مع قناة.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.43.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 489121,
- "sha256": "632e77376b2090431030977279239ecb95c8b21eceba67811bf4ddaaf3a0c039",
+ "size": 489950,
+ "sha256": "20f0e203991312875b876e77dc64398bb3df6f3b0e04cbc39cbd395af589e390",
  "updated": "2026-12-08"
 }
