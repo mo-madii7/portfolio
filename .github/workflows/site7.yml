@@ -1,0 +1,49 @@
+name: site7
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ apply:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - name: bump the style.css version query on works.html
+    run: |
+      set -e
+      python3 - <<'PY'
+      import io
+      f = 'works.html'
+      old = 'style.css?v=2026-11-28n'
+      new = 'style.css?v=2026-12-08a'
+      s = io.open(f, encoding='utf-8').read()
+      assert s.count(old) == 1, ('old tag count', s.count(old))
+      s2 = s.replace(old, new, 1)
+      assert len(s2) == len(s) - len(old) + len(new), 'unexpected change'
+      io.open(f, 'w', encoding='utf-8').write(s2)
+      print(f, 'bumped', old, '->', new)
+      PY
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add -A works.html
+      git diff --cached --stat
+      git commit -m "Bump the style.css cache version on works.html"
+      git push
+  - run: |
+      set -e
+      git rm -q .github/workflows/site7.yml
+      git commit -m "remove one-off site workflow"
+      git push
+  - name: verify live (polls up to 5 minutes)
+    run: |
+      set -u
+      base="https://mo-madii7.github.io/portfolio"
+      ok=no
+      for i in $(seq 1 30); do
+        curl -s -L "$base/works.html?cb=$RANDOM" | grep -q 'style.css?v=2026-12-08a' && ok=yes
+        echo "attempt $i: works=$ok"
+        [ "$ok" = yes ] && break
+        sleep 10
+      done
+      echo "--- final: works=$ok"
+      [ "$ok" = yes ]
