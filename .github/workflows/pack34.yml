@@ -1,0 +1,25 @@
+name: pack34
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ pack:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      cat plugin/z34.p00 plugin/z34.p01 plugin/z34.p02 | base64 -d > plugin/MO-Plugin-0.2.34.zip
+      echo "479c6a7bee0fb1e51e44f30bf7fd2c71ff55fb8674b29c39bc14b56fec4d555d plugin/MO-Plugin-0.2.34.zip" | sha256sum -c -
+      test "$(stat -c%s plugin/MO-Plugin-0.2.34.zip)" = "456084"
+      cp plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.33.zip
+      cp plugin/MO-Plugin-0.2.34.zip plugin/MO-Plugin-latest.zip
+  - run: |
+      set -e
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add plugin/MO-Plugin-0.2.34.zip plugin/MO-Plugin-latest.zip plugin/MO-Plugin-rollback-0.2.33.zip
+      git rm -q plugin/z34.p00 plugin/z34.p01 plugin/z34.p02 .github/workflows/pack34.yml
+      git commit -m "Publish MO plugin 0.2.34"
+      git push
