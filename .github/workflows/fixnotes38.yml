@@ -1,0 +1,23 @@
+name: fixnotes38
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ fix:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      python3 -c "import json;d={'version':'0.2.38','notes':'كل خطوة في الأكشنات الخمسة بقت بتفحص نتيجتها بنفسها قبل ما تقول «تم». ولو خطوة فشلت، البانل بيقول اسم الخطوة ورسالة فوتوشوب الحقيقية، والملف بيرجع زي ما كان.','zip':'https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.38.zip','setup':'https://mo-madii7.github.io/portfolio/plugin/MO-FIX.bat','size':459335,'sha256':'5be090d591e037402e6ad44bcd4ccd3dce839c2f779f189571c76ece25dcf8af','updated':'2026-12-08'};open('plugin/version.json','w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False,indent=1)+chr(10))"
+      python3 -c "import json;d=json.load(open('plugin/version.json',encoding='utf-8'));assert d['version']=='0.2.38'"
+      grep -v -q 'RGB' plugin/version.json || { echo 'notes still mention RGB'; exit 1; }
+  - run: |
+      set -e
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add plugin/version.json
+      git rm -q .github/workflows/fixnotes38.yml
+      git commit -m "Correct the 0.2.38 release notes"
+      git push
