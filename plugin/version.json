@@ -1,9 +1,9 @@
 {
- "version": "0.2.38",
- "notes": "الأكشنات الخمسة بقت تقول الحقيقة: كل خطوة بتتسجل باسمها، ولو فشلت بيرجع سبب فوتوشوب الحقيقي في سطر الحالة، والملف بيرجع زي ما كان. القناة المركبة بقت تتاخد بالفهرس بدل الاسم، عشان تشتغل في أي نسخة من فوتوشوب.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.38.zip",
+ "version": "0.2.39",
+ "notes": "التحديد بقى من غير أمر تحديد البشرة اللي مش موجود في نسختك. بقى بياخد التحديد اللي إنت عاملها لو موجود، ولو مفيش بيبني ماسك من ألوان البشرة، ولو ده فشل بيقول لك السبب الحقيقي.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.39.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-FIX.bat",
- "size": 459335,
- "sha256": "5be090d591e037402e6ad44bcd4ccd3dce839c2f779f189571c76ece25dcf8af",
+ "size": 459888,
+ "sha256": "11e885e5c3d1fb054fb7b17de995ff6368bc88361459087fafacd631cc66a9db",
  "updated": "2026-12-08"
 }
