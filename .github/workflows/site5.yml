@@ -1,0 +1,78 @@
+name: site5
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ apply:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - name: app download text and button on the Saradib Arcadia 17 card
+    run: |
+      set -e
+      python3 - <<'PY'
+      import io
+      URL = 'https://al-raqeempublisher.com/index.php?route=information/information&information_id=17'
+      OLD = ('<span class="pf-novel-reveal"><span data-en="Coming soon on Dar Al-Raqeem Publishing '
+             'and Distribution\'s YouTube">قريبًا على يوتيوب دار الرقيم للنشر والتوزيع</span></span>')
+      NEW = ('<span class="pf-novel-reveal"><span data-en="Available now on the Dar Al-Raqeem Publishing '
+             'and Distribution app, free">متاحة الآن على تطبيق دار الرقيم للنشر والتوزيع مجانًا</span></span>')
+      OPEN = ('<button type="button" class="pf-novel" aria-expanded="false"><picture>'
+              '<source type="image/webp" srcset="images/MC5RTKVG-480.webp')
+      OPEN_NEW = '<div class="pf-novel-wrap">' + OPEN
+      CLOSE = ('<span class="pf-novel-name" data-en="Saradib Arcadia 17">سراديب أركاديا 17</span>'
+               '</button>')
+      CLOSE_NEW = CLOSE + ('<a class="pf-pill pf-pill-gold pf-novel-cta" href="%s" target="_blank" '
+                           'rel="noopener noreferrer" data-en="Download the app">حمّل التطبيق ↗</a></div>' % URL)
+      for f in ['index.html', 'about.html']:
+          s = io.open(f, encoding='utf-8').read()
+          assert s.count(OLD) == 1, (f, 'text', s.count(OLD))
+          assert s.count(OPEN) == 1, (f, 'open', s.count(OPEN))
+          assert s.count(CLOSE) == 1, (f, 'close', s.count(CLOSE))
+          assert 'pf-novel-cta' not in s, (f, 'already there')
+          s = s.replace(OLD, NEW, 1).replace(OPEN, OPEN_NEW, 1).replace(CLOSE, CLOSE_NEW, 1)
+          io.open(f, 'w', encoding='utf-8').write(s)
+          print(f, 'updated', len(s))
+      css = io.open('style.css', encoding='utf-8').read()
+      assert 'pf-novel-cta' not in css, 'css already there'
+      css += ('\n/* app download button on the Saradib Arcadia 17 card */\n'
+              '.pf-novel-wrap{position:relative}\n'
+              '.pf-novel-cta{position:absolute;left:50%;top:58%;transform:translateX(-50%);z-index:4;'
+              'opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease;'
+              'white-space:nowrap}\n'
+              '.pf-novel-wrap:has(.pf-novel.on) .pf-novel-cta{opacity:1;visibility:visible;pointer-events:auto}\n')
+      io.open('style.css', 'w', encoding='utf-8').write(css)
+      print('css appended')
+      PY
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add -A index.html about.html style.css
+      git diff --cached --stat
+      git commit -m "Saradib Arcadia 17: available now on the Dar Al-Raqeem app, with a download button"
+      git push
+  - run: |
+      set -e
+      git rm -q .github/workflows/site5.yml
+      git commit -m "remove one-off site workflow"
+      git push
+  - name: verify live (polls up to 5 minutes)
+    run: |
+      set -u
+      base="https://mo-madii7.github.io/portfolio"
+      ok_home=no; ok_about=no; ok_css=no
+      for i in $(seq 1 30); do
+        home=$(curl -s -L "$base/?cb=$RANDOM")
+        echo "$home" | grep -q 'متاحة الآن على تطبيق دار الرقيم للنشر والتوزيع مجانًا' && \
+          echo "$home" | grep -q 'information_id=17' && ok_home=yes
+        about=$(curl -s -L "$base/about.html?cb=$RANDOM")
+        echo "$about" | grep -q 'متاحة الآن على تطبيق دار الرقيم للنشر والتوزيع مجانًا' && \
+          echo "$about" | grep -q 'information_id=17' && ok_about=yes
+        css=$(curl -s -L "$base/style.css?cb=$RANDOM")
+        echo "$css" | grep -q 'pf-novel-cta' && ok_css=yes
+        echo "attempt $i: home=$ok_home about=$ok_about css=$ok_css"
+        [ "$ok_home" = yes ] && [ "$ok_about" = yes ] && [ "$ok_css" = yes ] && break
+        sleep 10
+      done
+      echo "--- final: home=$ok_home about=$ok_about css=$ok_css"
+      [ "$ok_home" = yes ] && [ "$ok_about" = yes ] && [ "$ok_css" = yes ]
