@@ -1784,5 +1784,3 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
   .pf-rate-note{text-align:center}
 }
 
-/* poster tile added to case 05: a centered closing visual */
-#pf-case-05 .pf-case-body > .file-photo-zoom{display:block;margin:30px auto 0;max-width:460px}
