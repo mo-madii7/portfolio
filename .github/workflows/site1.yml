@@ -1,0 +1,91 @@
+name: site1
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ apply:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - name: rebuild images from base64
+    run: |
+      set -e
+      python3 - <<'PY'
+      import base64, hashlib, os
+      want = {
+        'DRQ8XK4M.jpg': 'd16e4114686f757e3c3a684b2e4a28ac7020bddb06f565ea681cc8acfbb3cbbc',
+        'DRQ8XK4M.webp': 'c735c7b31a586c92d8a5f4175b38aa5dcc49b003cd5620c709d93b51e802a672',
+        'DRQ8XK4M-480.webp': '1846b657e4092f6a708a978c02c3af2b3c04888ef9ad1d6e3144299c3f08ab60',
+      }
+      for name, sha in want.items():
+          src = 'images/%s.b64' % name
+          data = base64.b64decode(open(src, 'rb').read())
+          got = hashlib.sha256(data).hexdigest()
+          assert got == sha, (name, got)
+          open('images/' + name, 'wb').write(data)
+          os.remove(src)
+          print(name, len(data), got[:12], 'ok')
+      PY
+      ls -l images/DRQ8XK4M*
+  - name: add the poster to the case study and the featured strip
+    run: |
+      set -e
+      python3 - <<'PY'
+      CODE = 'DRQ8XK4M'
+      ALT = 'بوستر إطلاق تطبيق دار الرقيم: مكتبتك في إيدك'
+      photo = ('<button type="button" class="file-photo-zoom" aria-label="%s، ملء الشاشة"><picture>'
+               '<source type="image/webp" srcset="images/%s-480.webp 480w, images/%s.webp 1024w" sizes="(max-width:480px) 78vw, 430px">'
+               '<img src="images/%s.jpg" alt="%s" loading="lazy" decoding="async" data-full="images/%s.jpg"></picture></button>'
+               ) % (ALT, CODE, CODE, CODE, ALT, CODE)
+      card = ('<a class="pf-feat-card" href="#pf-case-05"><picture>'
+              '<source type="image/webp" srcset="images/%s-480.webp 480w, images/%s.webp 1024w" sizes="(max-width:480px) 150px, 210px">'
+              '<img src="images/%s.jpg" alt="دار الرقيم: تطبيق المكتبة" loading="lazy"></picture>'
+              '<span data-en="Dar Al-Raqeem: library app">دار الرقيم: تطبيق المكتبة</span></a>'
+              ) % (CODE, CODE, CODE)
+      end = '<!--C:PHOTOS:pf-case-05:E-->'
+      anchor = '<a class="pf-feat-card" href="#pf-case-06">'
+      for f in ['index.html', 'works.html']:
+          s = open(f, encoding='utf-8').read()
+          assert s.count(end) == 1, (f, 'end marker', s.count(end))
+          assert s.count(photo) == 0, (f, 'photo already there')
+          s = s.replace(end, photo + end, 1)
+          if f == 'index.html':
+              assert s.count(anchor) == 1, (f, 'anchor', s.count(anchor))
+              assert s.count(card) == 0, (f, 'card already there')
+              s = s.replace(anchor, card + anchor, 1)
+          open(f, 'w', encoding='utf-8').write(s)
+          print(f, 'updated', len(s))
+      PY
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add -A images index.html works.html
+      git diff --cached --stat
+      git commit -m "Add Dar Al-Raqeem app poster to case study 05 and featured projects"
+      git push
+  - run: |
+      set -e
+      git rm -q .github/workflows/site1.yml
+      git commit -m "remove one-off site workflow"
+      git push
+  - name: verify live
+    run: |
+      set -e
+      code=""
+      for i in $(seq 1 40); do
+        code=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' -L "https://mo-madii7.github.io/portfolio/images/DRQ8XK4M.jpg?cb=$RANDOM")
+        if [ "$code" = "200 141979" ]; then break; fi
+        sleep 5
+      done
+      echo "img: $code"
+      test "$code" = "200 141979"
+      html=""
+      for i in $(seq 1 40); do
+        html=$(curl -s -L "https://mo-madii7.github.io/portfolio/?cb=$RANDOM")
+        if echo "$html" | grep -q 'DRQ8XK4M'; then break; fi
+        sleep 5
+      done
+      echo "poster refs in home page: $(echo "$html" | grep -o 'DRQ8XK4M' | wc -l)"
+      echo "$html" | grep -q 'pf-feat-card" href="#pf-case-05"' && echo "featured card live"
+      works=$(curl -s -L "https://mo-madii7.github.io/portfolio/works.html?cb=$RANDOM")
+      echo "poster refs in works page: $(echo "$works" | grep -o 'DRQ8XK4M' | wc -l)"
