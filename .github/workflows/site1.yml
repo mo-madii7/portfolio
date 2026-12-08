@@ -12,20 +12,28 @@ jobs:
     run: |
       set -e
       python3 - <<'PY'
-      import base64, hashlib, os
+      import base64, hashlib, os, glob
       want = {
         'DRQ8XK4M.jpg': 'd16e4114686f757e3c3a684b2e4a28ac7020bddb06f565ea681cc8acfbb3cbbc',
         'DRQ8XK4M.webp': 'c735c7b31a586c92d8a5f4175b38aa5dcc49b003cd5620c709d93b51e802a672',
         'DRQ8XK4M-480.webp': '1846b657e4092f6a708a978c02c3af2b3c04888ef9ad1d6e3144299c3f08ab60',
       }
+      def blob(name):
+          whole = 'images/%s.b64' % name
+          if os.path.exists(whole):
+              return open(whole, 'rb').read()
+          parts = sorted(glob.glob('images/%s.b64.*' % name))
+          assert parts, ('no source for', name)
+          return b''.join(open(p, 'rb').read() for p in parts)
       for name, sha in want.items():
-          src = 'images/%s.b64' % name
-          data = base64.b64decode(open(src, 'rb').read())
+          data = base64.b64decode(blob(name))
           got = hashlib.sha256(data).hexdigest()
           assert got == sha, (name, got)
           open('images/' + name, 'wb').write(data)
-          os.remove(src)
           print(name, len(data), got[:12], 'ok')
+      for p in glob.glob('images/DRQ8XK4M*.b64*'):
+          os.remove(p)
+          print('removed', p)
       PY
       ls -l images/DRQ8XK4M*
   - name: add the poster to the case study and the featured strip
