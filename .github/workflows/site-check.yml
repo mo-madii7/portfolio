@@ -1,0 +1,28 @@
+name: site-check
+on:
+ workflow_dispatch:
+permissions:
+ contents: read
+jobs:
+ verify:
+  runs-on: ubuntu-latest
+  steps:
+  - name: check the live site (read only, polls up to 5 minutes)
+    run: |
+      set -u
+      base="https://mo-madii7.github.io/portfolio"
+      ok_img=no; ok_home=no; ok_works=no; ok_css=no
+      for i in $(seq 1 30); do
+        code=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' -L "$base/images/DRQ8XK4M.jpg?cb=$RANDOM")
+        [ "$code" = "200 141979" ] && ok_img=yes
+        home=$(curl -s -L "$base/?cb=$RANDOM")
+        [ "$(echo "$home" | grep -o 'DRQ8XK4M' | wc -l)" -ge 6 ] && ok_home=yes
+        echo "$home" | grep -q 'pf-feat-card" href="#pf-case-05"' && ok_works=yes
+        css=$(curl -s -L "$base/style.css?cb=$RANDOM")
+        echo "$css" | grep -q '#pf-case-05 .pf-case-body > .file-photo-zoom' && ok_css=yes
+        echo "attempt $i: img=$ok_img home=$ok_home featured-card=$ok_works css=$ok_css"
+        [ "$ok_img" = yes ] && [ "$ok_home" = yes ] && [ "$ok_works" = yes ] && [ "$ok_css" = yes ] && break
+        sleep 10
+      done
+      echo "--- final: img=$ok_img home=$ok_home featured-card=$ok_works css=$ok_css"
+      [ "$ok_img" = yes ] && [ "$ok_home" = yes ] && [ "$ok_works" = yes ] && [ "$ok_css" = yes ]
