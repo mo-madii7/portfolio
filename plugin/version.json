@@ -1,9 +1,9 @@
 {
- "version": "0.2.43",
- "notes": "الكشف التلقائي عن الوش بقى من غير مسارات شغل، وبيستعمل قناة وتحديد بس. وفي الفحص التلقائي اتبدّل بند المسار ببند تقاطع التحديد مع قناة.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.43.zip",
+ "version": "0.2.44",
+ "notes": "رسالة بعد التحديث بقت سطر واحد قصير من غير مسار ومن غير زرار تنزيل. اقفل فوتوشوب وافتحه تاني عشان النسخة الجديدة تشتغل.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.44.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 489950,
- "sha256": "20f0e203991312875b876e77dc64398bb3df6f3b0e04cbc39cbd395af589e390",
+ "size": 489983,
+ "sha256": "914ca36bd482b52eabfc1b0f52e3b441a79544ae0632b5384499d62a1b0fe32a",
  "updated": "2026-12-08"
 }
