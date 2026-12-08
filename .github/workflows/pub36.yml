@@ -1,0 +1,44 @@
+name: pub36
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ pub:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      cat plugin/z36.p00 plugin/z36.p01 plugin/z36.p02 | base64 -d > plugin/MO-Plugin-0.2.36.zip
+      echo "158b9d46dcae8f9e295ae4adcca77853f32485fbb8272ad75ca7f3cb0a120932 plugin/MO-Plugin-0.2.36.zip" | sha256sum -c -
+      test "$(stat -c%s plugin/MO-Plugin-0.2.36.zip)" = "456606"
+      cp plugin/MO-Plugin-0.2.36.zip plugin/MO-Plugin-latest.zip
+  - run: |
+      set -e
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add plugin/MO-Plugin-0.2.36.zip plugin/MO-Plugin-latest.zip
+      git rm -q plugin/z36.p00 plugin/z36.p01 plugin/z36.p02 .github/workflows/pub36.yml
+      git commit -m "Publish MO plugin 0.2.36"
+      git push
+  - name: wait for the zip to be live
+    run: |
+      set -e
+      code=""
+      for i in $(seq 1 40); do
+        code=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' -L "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.36.zip?cb=$RANDOM")
+        if [ "$code" = "200 456606" ]; then break; fi
+        sleep 5
+      done
+      echo "live: $code"
+      test "$code" = "200 456606"
+  - name: point version.json at 0.2.36
+    run: |
+      set -e
+      python3 -c "import json;d={'version':'0.2.36','notes':'الأكشنات الخمسة كانت بتقول «مش لاقي مسار البلاجن» وخلاص. السبب إن البانل كان بيقرا مسار البلاجن بطريقة مش موجودة أصلاً، فكان بيرجع فاضي قبل ما يشغّل أي سكربت. اتصلح، ودلوقتي كل زرار بيلاقي ملفه ويشتغل ويرجّع نتيجته في سطر الحالة.','zip':'https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.36.zip','setup':'https://mo-madii7.github.io/portfolio/plugin/MO-FIX.bat','size':456606,'sha256':'158b9d46dcae8f9e295ae4adcca77853f32485fbb8272ad75ca7f3cb0a120932','updated':'2026-12-08'};open('plugin/version.json','w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False,indent=1)+chr(10))"
+      python3 -c "import json;json.load(open('plugin/version.json',encoding='utf-8'))"
+      grep -q '0.2.36' plugin/version.json
+      git add plugin/version.json
+      git commit -m "version.json 0.2.36"
+      git push
