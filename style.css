@@ -1784,3 +1784,8 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
   .pf-rate-note{text-align:center}
 }
 
+
+/* app download button on the Saradib Arcadia 17 card */
+.pf-novel-wrap{position:relative}
+.pf-novel-cta{position:absolute;left:50%;top:58%;transform:translateX(-50%);z-index:4;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease;white-space:nowrap}
+.pf-novel-wrap:has(.pf-novel.on) .pf-novel-cta{opacity:1;visibility:visible;pointer-events:auto}
