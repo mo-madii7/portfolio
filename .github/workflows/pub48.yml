@@ -1,0 +1,44 @@
+name: pub48
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ pub:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      cat plugin/z48.p00 plugin/z48.p01 plugin/z48.p02 plugin/z48.p03 | base64 -d > plugin/MO-Plugin-0.2.48.zip
+      echo "7df0fc0d0c09c0152e8fbd8dd6c3708995c45fd77612ae0962fc17a4323711a4 plugin/MO-Plugin-0.2.48.zip" | sha256sum -c -
+      test "$(stat -c%s plugin/MO-Plugin-0.2.48.zip)" = "541362"
+      cp plugin/MO-Plugin-0.2.48.zip plugin/MO-Plugin-latest.zip
+  - run: |
+      set -e
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add plugin/MO-Plugin-0.2.48.zip plugin/MO-Plugin-latest.zip
+      git rm -q plugin/z48.p00 plugin/z48.p01 plugin/z48.p02 plugin/z48.p03
+      git commit -m "Publish MO plugin 0.2.48"
+      git push
+  - name: wait for the zip to be live
+    run: |
+      set -e
+      code=""
+      for i in $(seq 1 40); do
+        code=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' -L "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.48.zip?cb=$RANDOM")
+        if [ "$code" = "200 541362" ]; then break; fi
+        sleep 5
+      done
+      echo "live: $code"
+      test "$code" = "200 541362"
+  - name: point version.json at 0.2.48
+    run: |
+      set -e
+      python3 -c "import json;d={'version':'0.2.48','notes':'سطر النجاح بقى سطر واحد: «الأكشن <الاسم> اشتغل.» وأسماء الأكشنات بقت بالعربي وبالإنجليزي حسب لغة البانل. والأكشنات اللي بتنعّم أو بتقص بقت تحصر شغلها بماسك على تحديدك بدل ما تمسح بكسلات، وكل فلتر لازم يثبت إنه غيّر الصورة فعلاً وإلا يقول إنه مانفعش.','zip':'https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.48.zip','setup':'https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs','size':541362,'sha256':'7df0fc0d0c09c0152e8fbd8dd6c3708995c45fd77612ae0962fc17a4323711a4','updated':'2026-12-08'};open('plugin/version.json','w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False,indent=1)+chr(10))"
+      python3 -c "import json;d=json.load(open('plugin/version.json',encoding='utf-8'));assert d['version']=='0.2.48' and d['size']==541362 and d['setup'].endswith('MO-Install.vbs')"
+      git rm -q .github/workflows/pub48.yml
+      git add plugin/version.json
+      git commit -m "version.json 0.2.48"
+      git push
