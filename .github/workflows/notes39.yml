@@ -1,0 +1,20 @@
+name: notes39
+on:
+ workflow_dispatch:
+permissions:
+ contents: write
+jobs:
+ fix:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+      set -e
+      sed -i 's/عاملها/عامله/' plugin/version.json
+      python3 -c "import json;d=json.load(open('plugin/version.json',encoding='utf-8'));assert d['version']=='0.2.39' and d['size']==459888 and 'عامله' in d['notes']"
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add plugin/version.json
+      git rm -q .github/workflows/notes39.yml
+      git commit -m "0.2.39 notes wording"
+      git push
