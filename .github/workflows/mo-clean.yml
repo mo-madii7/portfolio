@@ -1,0 +1,19 @@
+name: mo-clean
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove one-off workflows
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git rm -f .github/workflows/mo-publish.yml .github/workflows/mo-images.yml .github/workflows/mo-index13.yml .github/workflows/mo-index13b.yml .github/workflows/mo-pub53.yml .github/workflows/mo-clean.yml
+          git config user.name "Mo Publish"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Remove one-off publish workflows"
+          git push
