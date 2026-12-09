@@ -1,0 +1,37 @@
+name: mo-images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add Entity images
+        run: |
+          set -euo pipefail
+          cat _up/i*.b64 > /tmp/i.b64
+          base64 -d /tmp/i.b64 > /tmp/i.zip
+          echo "2f1cec1ec6718df0d9b6698b718c1b14a93488ba032fa1b79623b3deefdfedd3  /tmp/i.zip" | sha256sum -c -
+          rm -rf /tmp/ex && mkdir -p /tmp/ex && cd /tmp/ex && unzip -q /tmp/i.zip
+          ls /tmp/ex/images | wc -l
+          cp /tmp/ex/images/entity-* "$GITHUB_WORKSPACE/images/"
+          cd "$GITHUB_WORKSPACE"
+          ls images/entity-* | wc -l
+          python3 - <<'PY'
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          old = 'الأعمال الكاملة (١٢'
+          new = 'الأعمال الكاملة (١٣'
+          assert s.count(old) == 1, s.count(old)
+          s = s.replace(old, new)
+          open(p, 'w', encoding='utf-8', newline='').write(s)
+          print('index ok')
+          PY
+          git rm -rf _up || true
+          git config user.name "Mo Publish"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Entity case study images"
+          git push
