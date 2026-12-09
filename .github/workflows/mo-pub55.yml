@@ -1,0 +1,48 @@
+name: mo-pub55
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  pub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: publish
+        run: |
+          python3 - <<'PYEOF'
+          import base64, hashlib, json, os, glob, subprocess
+          SIZE = 3909653
+          SHA = "191db05964ed36ccc3960fa0ddd619f23523f4689ec4d9e8203917decce9b638"
+          files = sorted(glob.glob(".mo-pub/chunk*.txt"))
+          print("chunks", len(files))
+          s = "".join(open(f).read().strip() for f in files)
+          b = base64.b64decode(s)
+          print("bytes", len(b))
+          assert len(b) == SIZE, "size mismatch"
+          h = hashlib.sha256(b).hexdigest()
+          print("sha256", h)
+          assert h == SHA, "sha mismatch"
+          open("plugin/MO-Plugin-0.2.55.zip","wb").write(b)
+          v = {
+              "version": "0.2.55",
+              "notes": "نسخة 0.2.55: تصدير التصميم بأكثر من مقاس مرة واحدة، 18 تأثير صور جاهز، ومكتبة 12 تأثير نص على لاير النص الحي. ومعاينات صور حقيقية لكل تأثير جوه البانل، وباترن النقط بقى بيتجهّز لوحده، وزر «اختبار سريع» بيوريك أي أمر شغال على نسخة فوتوشوبك.",
+              "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.55.zip",
+              "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
+              "size": SIZE,
+              "sha256": SHA,
+              "updated": "2026-12-09"
+          }
+          open("plugin/version.json","w",encoding="utf-8").write(json.dumps(v, ensure_ascii=False, indent=1)+"\n")
+          for p in ["plugin/MO-Plugin-0.2.54.zip",".github/workflows/mo-pub55.yml"]:
+              if os.path.exists(p):
+                  os.remove(p); print("removed", p)
+          for f in files:
+              os.remove(f)
+          try: os.rmdir(".mo-pub")
+          except Exception as e: print("rmdir", e)
+          subprocess.run(["git","config","user.email","mo@users.noreply.github.com"],check=True)
+          subprocess.run(["git","config","user.name","mo-pub"],check=True)
+          subprocess.run(["git","add","-A"],check=True)
+          subprocess.run(["git","commit","-m","publish MO Plugin 0.2.55"],check=True)
+          subprocess.run(["git","push"],check=True)
+          PYEOF
