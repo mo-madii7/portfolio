@@ -1,0 +1,38 @@
+name: mo-publish
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build flat 0.2.52 zip
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/src && mkdir -p /tmp/src
+          cd /tmp/src
+          unzip -q "$GITHUB_WORKSPACE/plugin/MO-Plugin-0.2.51.zip"
+          shopt -s dotglob
+          if [ -d com.madih.panel ]; then mv com.madih.panel/* . ; rmdir com.madih.panel ; fi
+          sed -i 's/0\.2\.51/0.2.52/g' CSXS/manifest.xml js/lib/mo-update.js
+          echo "files: $(find . -type f | wc -l)"
+          H=$(find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          echo "CONTENT_HASH: $H"
+          test "$H" = "dc1dba1f9b79176d6039246651fc2c79eb12956bb4df2641bec030c80df6ef8c"
+          grep -q 'ExtensionBundleVersion="0.2.52"' CSXS/manifest.xml
+          zip -q -X -D -r /tmp/out.zip .
+          unzip -l /tmp/out.zip | tail -2
+          echo "ZIP_SHA: $(sha256sum /tmp/out.zip | cut -d' ' -f1)"
+          echo "ZIP_SIZE: $(stat -c%s /tmp/out.zip)"
+          cp /tmp/out.zip "$GITHUB_WORKSPACE/plugin/MO-Plugin-0.2.52.zip"
+      - name: Commit
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git rm -f plugin/MO-Plugin-0.2.51.zip plugin/zz-test2.txt || true
+          git config user.name "Mo Publish"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish MO Plugin 0.2.52 (flat zip)"
+          git push
