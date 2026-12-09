@@ -1,9 +1,9 @@
 {
- "version": "0.2.51",
- "notes": "نانو بنانا 3 بقى في قايمة «البرومبت ده رايح فين؟» في الفكرة والمشهد والنص. والقايمة نفسها بقت في تاب النص والخطوط. وبرومبت «خط الروايات» اتظبط: عيلة الخط وخلفية سوداء صريحة ثابتة، والخامة والإضاءة والمزاج على حسب اللي تكتبه في وصف الخط.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.51.zip",
+ "version": "0.2.52",
+ "notes": "نسخة 0.2.52: نفس محتوى 0.2.51 بالحرف، والملف رجع مفكوك على طول من غير فولدر جوه فولدر.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.52.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 3435038,
- "sha256": "99dd2cf26e134f27d048555fe425a4b9f1959a76a6f16d5967af8ac005d418be",
+ "size": 3411076,
+ "sha256": "789c8b4ea7ff47a6f135d0fc642bd768b2b0865137140bd3789bf8cb83ea442e",
  "updated": "2026-12-09"
 }
