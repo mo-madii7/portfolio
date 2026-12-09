@@ -1,9 +1,9 @@
 {
- "version": "0.2.52",
- "notes": "نسخة 0.2.52: نفس محتوى 0.2.51 بالحرف، والملف رجع مفكوك على طول من غير فولدر جوه فولدر.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.52.zip",
+ "version": "0.2.53",
+ "notes": "نسخة 0.2.53: البانل بقى يشتغل على فوتوشوب 2018 و2019 و2020. الدايرة الصفراء بقت أول حرف من اسمك. وشيلنا سطر «عناصر ناقصة في الواجهة» اللي كان بيظهر تحت على طول.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.53.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 3411076,
- "sha256": "789c8b4ea7ff47a6f135d0fc642bd768b2b0865137140bd3789bf8cb83ea442e",
+ "size": 3414819,
+ "sha256": "90b4291d1270d5bf77be3a3595d85707876c47e68cf108120f44ddd8a78bfb37",
  "updated": "2026-12-09"
 }
