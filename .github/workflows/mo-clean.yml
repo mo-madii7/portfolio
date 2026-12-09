@@ -1,0 +1,24 @@
+name: mo-clean
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove old plugin builds
+        run: |
+          git config user.name "Mo Publish"
+          git config user.email "actions@users.noreply.github.com"
+          keep="MO-Plugin-0.2.51.zip version.json MO-Install.vbs index.html policies MO-FIX.bat MO-FIX.ps1 MO-FONTS-FIX.bat MO-FONTS-FIX.ps1 MO-LIB-CHECK.bat MO-LIB-CHECK.ps1"
+          for f in plugin/*; do
+            b=$(basename "$f")
+            case " $keep " in
+              *" $b "*) echo "keep $b" ;;
+              *) echo "remove $b"; git rm -rf "$f" ;;
+            esac
+          done
+          git commit -m "Remove old plugin builds" || echo "nothing to commit"
+          git push
