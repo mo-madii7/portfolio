@@ -1,9 +1,9 @@
 {
- "version": "0.2.53",
- "notes": "نسخة 0.2.53: البانل بقى يشتغل على فوتوشوب 2018 و2019 و2020. الدايرة الصفراء بقت أول حرف من اسمك. وشيلنا سطر «عناصر ناقصة في الواجهة» اللي كان بيظهر تحت على طول.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.53.zip",
+ "version": "0.2.54",
+ "notes": "نسخة 0.2.54: تصدير التصميم بأكثر من مقاس مرة واحدة، 18 تأثير صور جاهز (طبقات تعديل وقناع وبليندنج + سلايدر قوة)، ومكتبة 12 تأثير نص على لاير النص الحي (extrude وستروك وخامات ذهب وكروم).",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.54.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 3414819,
- "sha256": "90b4291d1270d5bf77be3a3595d85707876c47e68cf108120f44ddd8a78bfb37",
+ "size": 3438434,
+ "sha256": "21ade66b529a51ffd62c76336590e2dd68f504e143527cb52acb8f0dae6e84a4",
  "updated": "2026-12-09"
 }
