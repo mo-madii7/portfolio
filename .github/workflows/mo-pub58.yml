@@ -1,0 +1,1 @@
+{"name": "mo-pub58", "on": {"workflow_dispatch": null}, "permissions": {"contents": "write"}, "jobs": {"pub": {"runs-on": "ubuntu-latest", "steps": [{"uses": "actions/checkout@v4"}, {"run": "bash pub58.sh"}]}}}
