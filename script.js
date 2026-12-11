@@ -695,7 +695,8 @@ window.pfSetupTestiClamp();
 })();
 
 /* public site-visit counter (own service): one count per browser per 24h on page load; opens/browsers, not unique people; hidden if unknown.
-   Hidden from visitors by his request (Dec 12, 2026): the count keeps recording, only the display is off. Set PF_SHOW_SITE_VISITS to true to show it again. */
+   Hidden from visitors by his request (Dec 12, 2026): the count keeps recording, and the line keeps its space so nothing else on the page moves;
+   only the display is invisible. Set PF_SHOW_SITE_VISITS to true to show it again. */
 (function () {
   var PF_SHOW_SITE_VISITS = false;
   var API = "https://portfolio-likes.mohamad-madih-20.workers.dev";
@@ -706,9 +707,9 @@ window.pfSetupTestiClamp();
   if (!box || !num || !window.fetch) return;
   var lab = box.querySelector("span[data-en]");
   if (lab) { lab.setAttribute("data-en", "Site visits"); lab.textContent = "\u0632\u064a\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u0648\u0642\u0639"; }
+  if (!PF_SHOW_SITE_VISITS) { box.hidden = false; box.style.visibility = "hidden"; box.setAttribute("aria-hidden", "true"); }
   function ok(r) { if (!r.ok) throw new Error("x"); return r.json(); }
   function show() {
-    if (!PF_SHOW_SITE_VISITS) return;   /* display off; recording continues below */
     return fetch(API + "/counts?items=site-visits").then(ok).then(function (d) {
       var n = d && d.views ? d.views["site-visits"] : null;
       if (typeof n === "number") { num.textContent = String(n); box.hidden = false; }
