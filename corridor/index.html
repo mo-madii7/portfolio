@@ -62,7 +62,7 @@ body::before{
   background:linear-gradient(180deg, rgba(254,219,12,.55), rgba(255,122,24,.18) 45%, transparent 85%);
   box-shadow:0 0 40px 8px rgba(254,219,12,.10); opacity:.55}
 .seams{position:absolute; inset:0; transform-style:preserve-3d}
-.seam{position:absolute; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(242,237,228,.10),transparent)}
+.seam{position:absolute; left:0; right:0; height:1px; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(242,237,228,.10),transparent)}
 .beam{
   position:absolute; left:50%; top:50%; width:min(74vw,900px); height:min(74vw,900px);
   transform:translate(-50%,-50%); pointer-events:none;
@@ -88,11 +88,18 @@ body::before{
 .plate.dim{filter:brightness(.5) saturate(.8)}
 .plate.lit{filter:brightness(1.04) saturate(1.04); border-color:rgba(254,219,12,.5); box-shadow:0 60px 130px rgba(0,0,0,.85), 0 0 0 6px rgba(11,10,9,.95), 0 0 0 7px rgba(254,219,12,.55), 0 0 90px rgba(254,219,12,.14)}
 .plate.lit .glint,.plate.lit .cap{opacity:1}
+a.plate{text-decoration:none; display:block; cursor:pointer; -webkit-tap-highlight-color:rgba(254,219,12,.18)}
+a.plate .cap b{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+a.plate .cap span{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+a.plate:hover,a.plate:focus-visible{filter:brightness(1.08) saturate(1.08); border-color:rgba(254,219,12,.55); outline:none;
+  box-shadow:0 50px 110px rgba(0,0,0,.85), 0 0 0 6px rgba(11,10,9,.95), 0 0 0 7px rgba(254,219,12,.5), 0 0 80px rgba(254,219,12,.12)}
+a.plate:hover .glint,a.plate:hover .cap,a.plate:focus-visible .glint,a.plate:focus-visible .cap{opacity:1}
 /* door frame at each bay */
 .door{
   position:absolute; left:50%; top:50%; width:min(22vw,260px); height:min(34vw,400px);
   transform:translate(-50%,-50%); border:1px solid rgba(242,237,228,.20);
   background:linear-gradient(180deg, rgba(254,219,12,.03), rgba(254,219,12,.07));
+  pointer-events:none;
 }
 .door::before{content:""; position:absolute; inset:auto 0 0 0; height:1px; background:linear-gradient(90deg,transparent,rgba(254,219,12,.55),transparent)}
 .door::after{
@@ -123,7 +130,7 @@ body::before{
   background:linear-gradient(90deg,var(--orange),var(--yellow)); color:#0d0d0f; text-decoration:none; white-space:nowrap}
 .cta.ghost{background:none; color:var(--ink); border:1px solid var(--hair); font-weight:600}
 /* ---------- bays ---------- */
-.bays{position:relative; z-index:20}
+.bays{position:relative; z-index:20; pointer-events:none} /* clicks fall through to the plate wall; the bay text keeps its own */
 .bay::before{
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(to left, rgba(11,10,9,.94) 0%, rgba(11,10,9,.78) 26%, rgba(11,10,9,.30) 48%, transparent 66%);
@@ -543,21 +550,22 @@ h2{font-size:clamp(28px,3.2vw,46px); line-height:.98; margin:10px 0 0; font-weig
 </div>
 <script>
 const CASES=[
- {n:'٠١',t:'وصلة: هوية بصرية كاملة',c:'identity',l:'هويات وشعارات',img:'MLIX5U6U.jpg'},
- {n:'٠٢',t:'Entity: هوية بصرية كاملة',c:'identity',l:'هويات وشعارات',img:'entity-01.jpg'},
- {n:'٠٣',t:'فكرة عطر خلاب الأزرق',c:'social',l:'سوشيال ميديا',img:'HFAUMCGC.jpg'},
- {n:'٠٤',t:'جادة د. محمد فاروق',c:'identity',l:'هويات وشعارات',img:'46I6JS34.jpg'},
- {n:'٠٥',t:'دار الرقي: نثر روح شابة',c:'books',l:'أغلفة كتب',img:'TPDXCMSF.jpg'},
- {n:'٠٦',t:'مطعم لحم مشوي',c:'social',l:'سوشيال ميديا',img:'DRQ8XK4M.jpg'},
- {n:'٠٧',t:'حملة إعلانية لماركة عناية',c:'social',l:'سوشيال ميديا',img:'73HOXRGA.jpg'},
- {n:'٠٨',t:'غلاف كتاب: صوت المدينة',c:'books',l:'أغلفة كتب',img:'KRPZPZEP.jpg'},
- {n:'٠٩',t:'هوية مقهى',c:'identity',l:'هويات وشعارات',img:'IPDBP5VW.jpg'},
- {n:'١٠',t:'أغلفة فيسبوك',c:'fbcovers',l:'أغلفة فيسبوك',img:'HMOIP3JM.jpg'},
- {n:'١١',t:'مطبوعات دعائية',c:'print',l:'مطبوعات',img:'XG2HVHRR.jpg'},
- {n:'١٢',t:'تصميم بوسترات',c:'social',l:'سوشيال ميديا',img:'SF67NWI5.jpg'},
- {n:'١٣',t:'مشروع عميل خاص',c:'inst',l:'مؤسسات وهيئات',img:'YUVM6FQM.jpg'}
+ {n:'٠١',t:'وصلة: هوية بصرية كاملة',s:'من الشعار والألوان لحد القرطاسية وإنستجرام',c:'identity',l:'هويات وشعارات',img:'MLIX5U6U.jpg',id:'pf-case-01'},
+ {n:'٠٢',t:'Entity: هوية بصرية كاملة',s:'من العلامة لنظام شغال على المطبوعات والشاشة',c:'identity',l:'هويات وشعارات',img:'entity-01.jpg',id:'pf-case-13'},
+ {n:'٠٣',t:'فلانكيرز: عطور خارج المألوف',s:'تصوير منتجات وسوشيال ميديا لبراند عطور خليجي',c:'social',l:'سوشيال ميديا',img:'HFAUMCGC.jpg',id:'pf-case-02'},
+ {n:'٠٤',t:'عيادة د. محمد فاروق: توعية بتقرّب الطب من الناس',s:'حملة سوشيال ميديا طبية من ٥ تصميمات',c:'social',l:'سوشيال ميديا',img:'46I6JS34.jpg',id:'pf-case-03'},
+ {n:'٠٥',t:'Entity: حملة «فكّر بيزنس»',s:'حملة سوشيال ميديا كاملة من ١٣ تصميم',c:'social',l:'سوشيال ميديا',img:'TPDXCMSF.jpg',id:'pf-case-04'},
+ {n:'٠٦',t:'دار الرقيم: نشر بروح شابة',s:'سوشيال ميديا لدار نشر وتوزيع',c:'social',l:'سوشيال ميديا',img:'DRQ8XK4M.jpg',id:'pf-case-05'},
+ {n:'٠٧',t:'دار الأثر: نكتب لنترك أثرًا لا يزول',s:'سوشيال سينمائي ذهبي لدار نشر',c:'social',l:'سوشيال ميديا',img:'73HOXRGA.jpg',id:'pf-case-06'},
+ {n:'٠٨',t:'مؤسسات وهيئات',s:'الهلال الأحمر المصري فرع الغربية وصندوق مكافحة وعلاج الإدمان',c:'inst',l:'مؤسسات وهيئات',img:'KRPZPZEP.jpg',id:'pf-case-07'},
+ {n:'٠٩',t:'أغلفة كتب: وجه وضهر وكعب',s:'٢٥ غلافًا كاملًا لدار الرقيم ودار الأثر وكُتّاب مستقلين',c:'books',l:'أغلفة كتب',img:'IPDBP5VW.jpg',id:'pf-case-08'},
+ {n:'١٠',t:'أغلفة فيسبوك',s:'بانرات عريضة لأربع صفحات بأربع شخصيات',c:'fbcovers',l:'أغلفة فيسبوك',img:'HMOIP3JM.jpg',id:'pf-case-09'},
+ {n:'١١',t:'شعارات لقطاعات مختلفة',s:'زراعة، هندسة، وتعليم وتطوير مهني',c:'identity',l:'هويات وشعارات',img:'XG2HVHRR.jpg',id:'pf-case-10'},
+ {n:'١٢',t:'سوشيال ميديا مختارة',s:'تهاني ومنتجات وإعلانات وبراند شخصي لسبع جهات',c:'social',l:'سوشيال ميديا',img:'SF67NWI5.jpg',id:'pf-case-11'},
+ {n:'١٣',t:'مطبوعات',s:'١٤ قطعة من البوستر والليبل لرول أب معرض الكتاب والكارت الشخصي',c:'print',l:'مطبوعات',img:'YUVM6FQM.jpg',id:'pf-case-12'}
 ];
 const IMG='../images/';
+const SITE='https://mo-madii7.github.io/portfolio/';
 const world=document.getElementById('world');
 const plateLayer=document.getElementById('plates');
 const bays=[...document.querySelectorAll('.bay')];
@@ -586,12 +594,15 @@ function layout(){
   works.dataset.bay='2'; works.style.transform=`translate3d(${phone?-2:-22}vw,${phone?20:0}vh,${-(2*BAY)-430}px) rotateY(${phone?0:13}deg)`;
   CASES.forEach((c,k)=>{
     const r=Math.floor(k/cols), col=k%cols;
-    const d=document.createElement('div');
+    const d=document.createElement('a');
     d.className='plate dim';
+    d.href=SITE+'works.html#'+c.id;
+    d.target='_blank'; d.rel='noopener';
+    d.setAttribute('aria-label','افتح دراسة الحالة: '+c.t);
     d.dataset.cat=c.c; d.dataset.bay=2; d.dataset.z=-(2*BAY)-430;
     d.style.width=pw+'px'; d.style.height=ph+'px';
     d.style.left=(col*(pw+gap))+'px'; d.style.top=(r*(ph+gap))+'px';
-    d.innerHTML=`<img src="${IMG}${c.img}" alt=""><div class="glint"></div><div class="cap"><b>${c.t}</b><span>${c.l}</span></div>`;
+    d.innerHTML=`<img src="${IMG}${c.img}" alt=""><div class="glint"></div><div class="cap"><b>${c.t}</b><span>${c.s}</span></div>`;
     works.appendChild(d);
   });
   plateLayer.appendChild(works);
@@ -691,6 +702,7 @@ function frame(now){
   bays.forEach((b,i)=>{
     const d=Math.abs(current-i);
     b.classList.toggle('active', i===act);
+    const inner=b.firstElementChild; if(inner&&inner.classList.contains('inner')) inner.style.pointerEvents = i===act?'auto':'none';
     navBtns[i]&&navBtns[i].classList.toggle('on', d<0.5);
     rail.children[i]&&rail.children[i].classList.toggle('on', d<0.5);
   });
@@ -721,6 +733,7 @@ function frame(now){
     const bay=parseFloat(bd.dataset.bay||0);
     const d=Math.abs(current-bay);
     bd.style.opacity=String(Math.max(0, 1-d*1.5));
+    bd.style.pointerEvents = d<0.55 ? 'auto' : 'none';   /* only the wall you are standing in is clickable */
   });
   hint.style.opacity = current<0.25?1:0;
   /* on phones the plate wall would sit over the text of other bays */
@@ -818,4 +831,4 @@ window.addEventListener('resize',()=>{layout();onScroll();});
 requestAnimationFrame(frame);
 </script>
 </body>
-  </html>
+      </html>
