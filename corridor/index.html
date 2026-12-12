@@ -591,7 +591,7 @@ function layout(){
   const WH=rows*ph+gap*(rows-1);
   works.style.width=BW+'px'; works.style.height=WH+'px';
   works.style.marginLeft=(-BW/2)+'px'; works.style.marginTop=(-WH/2)+'px';
-  works.dataset.bay='2'; works.style.transform=`translate3d(${phone?-2:-22}vw,${phone?20:0}vh,${-(2*BAY)-430}px) rotateY(${phone?0:13}deg)`;
+  works.dataset.bay='2'; works.style.transform=`translate3d(${phone?23:-22}vw,${phone?26:0}vh,${-(2*BAY)-430}px) rotateY(${phone?0:13}deg)`;
   CASES.forEach((c,k)=>{
     const r=Math.floor(k/cols), col=k%cols;
     const d=document.createElement('a');
@@ -831,4 +831,4 @@ window.addEventListener('resize',()=>{layout();onScroll();});
 requestAnimationFrame(frame);
 </script>
 </body>
-      </html>
+  </html>
