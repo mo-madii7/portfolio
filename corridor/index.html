@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#0b0a09">
+<link rel='icon' href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0a09'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='17' font-weight='700' fill='%23fedb0c' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <title>معاينة · محمد مديح</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,6 +90,8 @@ body::before{
 .plate.lit{filter:brightness(1.04) saturate(1.04); border-color:rgba(254,219,12,.5); box-shadow:0 60px 130px rgba(0,0,0,.85), 0 0 0 6px rgba(11,10,9,.95), 0 0 0 7px rgba(254,219,12,.55), 0 0 90px rgba(254,219,12,.14)}
 .plate.lit .glint,.plate.lit .cap{opacity:1}
 a.plate{text-decoration:none; display:block; cursor:pointer; -webkit-tap-highlight-color:rgba(254,219,12,.18)}
+.wname{margin:8px 0 0; font-size:12.5px; line-height:1.5; color:var(--yellow); opacity:.92; min-height:19px; letter-spacing:.01em}
+a.plate .cap{padding:12px 13px; font-size:13px; line-height:1.45}
 a.plate .cap b{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
 a.plate .cap span{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 a.plate:hover,a.plate:focus-visible{filter:brightness(1.08) saturate(1.08); border-color:rgba(254,219,12,.55); outline:none;
@@ -365,6 +368,7 @@ h2{font-size:clamp(28px,3.2vw,46px); line-height:.98; margin:10px 0 0; font-weig
     <div class="inner">
       <div class="kicker" data-en="Case studies">دراسات حالة</div>
       <h2 data-en="The works">الأعمال</h2>
+      <p class="wname" id="wname" aria-live="polite" data-en="Click any plate to open its case study">دوس على أي لوحة تفتح دراسة الحالة</p>
       <div class="filters" id="filters">
         <button class="fchip on" data-f="all" data-en="All">الكل</button>
         <button class="fchip" data-f="identity" data-en="Identities">هويات وشعارات</button>
@@ -544,25 +548,25 @@ h2{font-size:clamp(28px,3.2vw,46px); line-height:.98; margin:10px 0 0; font-weig
 
 <div class="reel" id="reel" aria-hidden="true">
   <div class="box">
-    <div class="rt"><button class="x" id="reelX" type="button" aria-label="إغلاق">✕</button><b id="reelT"></b><a id="reelA" href="#" target="_blank" rel="noopener" data-en="Open in a new tab">افتح في تاب جديد ↗</a></div>
+    <div class="rt"><button class="x" id="reelX" type="button" aria-label="إغلاق">✕</button><b id="reelT"></b><a id="reelA" href="https://mo-madii7.github.io/portfolio/montage.html" target="_blank" rel="noopener" data-en="Open in a new tab">افتح في تاب جديد ↗</a></div>
     <video id="reelV" controls playsinline preload="none"></video>
   </div>
 </div>
 <script>
 const CASES=[
- {n:'٠١',t:'وصلة: هوية بصرية كاملة',s:'من الشعار والألوان لحد القرطاسية وإنستجرام',c:'identity',l:'هويات وشعارات',img:'MLIX5U6U.jpg',id:'pf-case-01'},
- {n:'٠٢',t:'Entity: هوية بصرية كاملة',s:'من العلامة لنظام شغال على المطبوعات والشاشة',c:'identity',l:'هويات وشعارات',img:'entity-01.jpg',id:'pf-case-13'},
- {n:'٠٣',t:'فلانكيرز: عطور خارج المألوف',s:'تصوير منتجات وسوشيال ميديا لبراند عطور خليجي',c:'social',l:'سوشيال ميديا',img:'HFAUMCGC.jpg',id:'pf-case-02'},
- {n:'٠٤',t:'عيادة د. محمد فاروق: توعية بتقرّب الطب من الناس',s:'حملة سوشيال ميديا طبية من ٥ تصميمات',c:'social',l:'سوشيال ميديا',img:'46I6JS34.jpg',id:'pf-case-03'},
- {n:'٠٥',t:'Entity: حملة «فكّر بيزنس»',s:'حملة سوشيال ميديا كاملة من ١٣ تصميم',c:'social',l:'سوشيال ميديا',img:'TPDXCMSF.jpg',id:'pf-case-04'},
- {n:'٠٦',t:'دار الرقيم: نشر بروح شابة',s:'سوشيال ميديا لدار نشر وتوزيع',c:'social',l:'سوشيال ميديا',img:'DRQ8XK4M.jpg',id:'pf-case-05'},
- {n:'٠٧',t:'دار الأثر: نكتب لنترك أثرًا لا يزول',s:'سوشيال سينمائي ذهبي لدار نشر',c:'social',l:'سوشيال ميديا',img:'73HOXRGA.jpg',id:'pf-case-06'},
- {n:'٠٨',t:'مؤسسات وهيئات',s:'الهلال الأحمر المصري فرع الغربية وصندوق مكافحة وعلاج الإدمان',c:'inst',l:'مؤسسات وهيئات',img:'KRPZPZEP.jpg',id:'pf-case-07'},
- {n:'٠٩',t:'أغلفة كتب: وجه وضهر وكعب',s:'٢٥ غلافًا كاملًا لدار الرقيم ودار الأثر وكُتّاب مستقلين',c:'books',l:'أغلفة كتب',img:'IPDBP5VW.jpg',id:'pf-case-08'},
- {n:'١٠',t:'أغلفة فيسبوك',s:'بانرات عريضة لأربع صفحات بأربع شخصيات',c:'fbcovers',l:'أغلفة فيسبوك',img:'HMOIP3JM.jpg',id:'pf-case-09'},
- {n:'١١',t:'شعارات لقطاعات مختلفة',s:'زراعة، هندسة، وتعليم وتطوير مهني',c:'identity',l:'هويات وشعارات',img:'XG2HVHRR.jpg',id:'pf-case-10'},
- {n:'١٢',t:'سوشيال ميديا مختارة',s:'تهاني ومنتجات وإعلانات وبراند شخصي لسبع جهات',c:'social',l:'سوشيال ميديا',img:'SF67NWI5.jpg',id:'pf-case-11'},
- {n:'١٣',t:'مطبوعات',s:'١٤ قطعة من البوستر والليبل لرول أب معرض الكتاب والكارت الشخصي',c:'print',l:'مطبوعات',img:'YUVM6FQM.jpg',id:'pf-case-12'}
+ {n:'٠١',t:'وصلة: هوية بصرية كاملة',s:'من الشعار والألوان لحد القرطاسية وإنستجرام',c:'identity',l:'هويات وشعارات',img:'MLIX5U6U.jpg',id:'pf-case-01',te:"Wasla: a full visual identity",se:"From logo and colors to stationery and Instagram"},
+ {n:'٠٢',t:'Entity: هوية بصرية كاملة',s:'من العلامة لنظام شغال على المطبوعات والشاشة',c:'identity',l:'هويات وشعارات',img:'entity-01.jpg',id:'pf-case-13',te:"Entity: a full visual identity",se:"From the mark to a working system on print and screen"},
+ {n:'٠٣',t:'فلانكيرز: عطور خارج المألوف',s:'تصوير منتجات وسوشيال ميديا لبراند عطور خليجي',c:'social',l:'سوشيال ميديا',img:'HFAUMCGC.jpg',id:'pf-case-02',te:"Flankers: perfumes beyond the expected",se:"Product photography and social media for a Gulf perfume brand"},
+ {n:'٠٤',t:'عيادة د. محمد فاروق: توعية بتقرّب الطب من الناس',s:'حملة سوشيال ميديا طبية من ٥ تصميمات',c:'social',l:'سوشيال ميديا',img:'46I6JS34.jpg',id:'pf-case-03',te:"Dr. Mohamed Farouk's clinic: awareness that brings medicine closer to people",se:"A medical social media campaign of 5 designs"},
+ {n:'٠٥',t:'Entity: حملة «فكّر بيزنس»',s:'حملة سوشيال ميديا كاملة من ١٣ تصميم',c:'social',l:'سوشيال ميديا',img:'TPDXCMSF.jpg',id:'pf-case-04',te:"Entity: the \"Think Business\" campaign",se:"A full social media campaign of 13 designs"},
+ {n:'٠٦',t:'دار الرقيم: نشر بروح شابة',s:'سوشيال ميديا لدار نشر وتوزيع',c:'social',l:'سوشيال ميديا',img:'DRQ8XK4M.jpg',id:'pf-case-05',te:"Dar Al-Raqeem: publishing with a young spirit",se:"Social media for a publishing and distribution house"},
+ {n:'٠٧',t:'دار الأثر: نكتب لنترك أثرًا لا يزول',s:'سوشيال سينمائي ذهبي لدار نشر',c:'social',l:'سوشيال ميديا',img:'73HOXRGA.jpg',id:'pf-case-06',te:"Dar Al-Athar: we write to leave a lasting mark",se:"Golden cinematic social media for a publishing house"},
+ {n:'٠٨',t:'مؤسسات وهيئات',s:'الهلال الأحمر المصري فرع الغربية وصندوق مكافحة وعلاج الإدمان',c:'inst',l:'مؤسسات وهيئات',img:'KRPZPZEP.jpg',id:'pf-case-07',te:"Institutions and organizations",se:"The Egyptian Red Crescent, Gharbia branch, and the Fund for Drug Control and Treatment of Addiction"},
+ {n:'٠٩',t:'أغلفة كتب: وجه وضهر وكعب',s:'٢٥ غلافًا كاملًا لدار الرقيم ودار الأثر وكُتّاب مستقلين',c:'books',l:'أغلفة كتب',img:'IPDBP5VW.jpg',id:'pf-case-08',te:"Book covers: front, back and spine",se:"25 full covers for Dar Al-Raqeem, Dar Al-Athar and independent authors"},
+ {n:'١٠',t:'أغلفة فيسبوك',s:'بانرات عريضة لأربع صفحات بأربع شخصيات',c:'fbcovers',l:'أغلفة فيسبوك',img:'HMOIP3JM.jpg',id:'pf-case-09',te:"Facebook covers",se:"Wide banners for four pages with four personalities"},
+ {n:'١١',t:'شعارات لقطاعات مختلفة',s:'زراعة، هندسة، وتعليم وتطوير مهني',c:'identity',l:'هويات وشعارات',img:'XG2HVHRR.jpg',id:'pf-case-10',te:"Logos for different sectors",se:"Agriculture, engineering, and education and professional development"},
+ {n:'١٢',t:'سوشيال ميديا مختارة',s:'تهاني ومنتجات وإعلانات وبراند شخصي لسبع جهات',c:'social',l:'سوشيال ميديا',img:'SF67NWI5.jpg',id:'pf-case-11',te:"Selected social media",se:"Greetings, products, ads and personal branding for seven clients"},
+ {n:'١٣',t:'مطبوعات',s:'١٤ قطعة من البوستر والليبل لرول أب معرض الكتاب والكارت الشخصي',c:'print',l:'مطبوعات',img:'YUVM6FQM.jpg',id:'pf-case-12',te:"Print",se:"14 pieces, from poster and label to book-fair roll-up and business card"}
 ];
 const IMG='../images/';
 const SITE='https://mo-madii7.github.io/portfolio/';
@@ -591,7 +595,7 @@ function layout(){
   const WH=rows*ph+gap*(rows-1);
   works.style.width=BW+'px'; works.style.height=WH+'px';
   works.style.marginLeft=(-BW/2)+'px'; works.style.marginTop=(-WH/2)+'px';
-  works.dataset.bay='2'; works.style.transform=`translate3d(${phone?23:-22}vw,${phone?26:0}vh,${-(2*BAY)-430}px) rotateY(${phone?0:13}deg)`;
+  works.dataset.bay='2'; works.style.transform=`translate3d(${phone?32:-22}vw,${phone?26:0}vh,${-(2*BAY)-430}px) rotateY(${phone?0:13}deg)`;
   CASES.forEach((c,k)=>{
     const r=Math.floor(k/cols), col=k%cols;
     const d=document.createElement('a');
@@ -602,7 +606,10 @@ function layout(){
     d.dataset.cat=c.c; d.dataset.bay=2; d.dataset.z=-(2*BAY)-430;
     d.style.width=pw+'px'; d.style.height=ph+'px';
     d.style.left=(col*(pw+gap))+'px'; d.style.top=(r*(ph+gap))+'px';
-    d.innerHTML=`<img src="${IMG}${c.img}" alt=""><div class="glint"></div><div class="cap"><b>${c.t}</b><span>${c.s}</span></div>`;
+    const ENL=document.documentElement.lang==='en';
+    d.innerHTML=`<img src="${IMG}${c.img}" alt=""><div class="glint"></div><div class="cap"><b data-en="${c.te}">${ENL?c.te:c.t}</b><span data-en="${c.se}">${ENL?c.se:c.s}</span></div>`;
+    const nameIt=()=>{const w=document.getElementById('wname'); if(w) w.textContent=(document.documentElement.lang==='en'?c.te:c.t)+' · '+c.l;};
+    d.addEventListener('mouseenter',nameIt); d.addEventListener('focus',nameIt); d.addEventListener('touchstart',nameIt,{passive:true});
     works.appendChild(d);
   });
   plateLayer.appendChild(works);
