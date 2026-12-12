@@ -486,6 +486,24 @@ function layout(){
   });
   plateLayer.appendChild(svc);
 
+  // ---- quiet prints behind the about and editing bays
+  [[5,[1,6]],[6,[2,7]]].forEach(([bay,idx])=>{
+    const bd=mk('b-'+bay);
+    bd.dataset.bay=String(bay);
+    const w=phone?VW*0.34:Math.min(VW*0.16,200), h=w*0.66;
+    bd.style.width=(w*2+10)+'px'; bd.style.height=h+'px';
+    bd.style.marginLeft=(-(w+5))+'px'; bd.style.marginTop=(-h/2)+'px';
+    bd.style.transform=`translate3d(${phone?-2:-26}vw,${phone?21:2}vh,${-(bay*BAY)-520}px) rotateY(${phone?0:12}deg)`;
+    idx.forEach((ix,k)=>{
+      const d=document.createElement('div');
+      d.className='plate dim'; d.dataset.bay=String(bay); d.dataset.z=-(bay*BAY)-520;
+      d.style.width=w+'px'; d.style.height=h+'px'; d.style.left=(k*(w+10))+'px'; d.style.top=(k%2?6:0)+'px';
+      d.innerHTML=`<img src="${IMG}${CASES[ix].img}" alt="">`;
+      bd.appendChild(d);
+    });
+    plateLayer.appendChild(bd);
+  });
+
   for(let k=0;k<5;k++){
     const d=document.createElement('div'); d.className='door';
     d.style.transform=`translate(-50%,-50%) translateZ(${-k*BAY-520}px)`;
