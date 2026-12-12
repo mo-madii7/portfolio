@@ -114,12 +114,21 @@ window.pfOpenTesti = function (textEl) {
 };
 window.pfSetupTestiClamp = function () {
   var texts = Array.prototype.slice.call(document.querySelectorAll(".pf-testi-text"));
+  /* perf: this used to read scrollHeight/clientHeight inside the loop, so every single card
+     forced a fresh layout of the whole page (and the strips call this after every clone set).
+     Reads and writes are now split into two passes: one layout instead of one per card,
+     with exactly the same result and the same buttons. */
+  var need = [];
   texts.forEach(function (t) {
     var old = t.parentNode.querySelector(".pf-testi-more");
     if (old) old.remove();
     t.classList.remove("clamped");
     t.classList.add("clamped");
-    if (t.scrollHeight <= t.clientHeight + 4) { t.classList.remove("clamped"); return; }
+    need.push(t);
+  });
+  var over = need.map(function (t) { return t.scrollHeight > t.clientHeight + 4; });
+  need.forEach(function (t, i) {
+    if (!over[i]) { t.classList.remove("clamped"); return; }
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pf-testi-more";
@@ -164,7 +173,10 @@ window.pfSetupTestiClamp();
     var q = new URLSearchParams(location.search).get("lang");
     start = q === "en" ? "en" : (localStorage.getItem(KEY) || "ar");
   } catch (e) {}
-  setLang(start);
+  /* perf: the markup is already Arabic, so rewriting all 565 [data-en] elements with their own
+     innerHTML on every load was pure layout and paint work for no visible change. The Arabic
+     copies are still captured above, and the EN toggle still runs the full switch. */
+  if (start === "en") setLang(start);
   if (btn) btn.addEventListener("click", function () {
     setLang(document.documentElement.lang === "en" ? "ar" : "en");
   });
@@ -369,6 +381,7 @@ window.pfSetupTestiClamp();
   try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var SPEED = 42; /* px per second */
 
+  var measureQueue = [];
   function ticker(scroller, hoverTarget) {
     /* partners strip runs as a non-stop one-direction train: no hover pause, no manual drag/swipe */
     var train = scroller.classList.contains("pf-partners-grid") || scroller.classList.contains("pf-feat-strip");
@@ -397,7 +410,36 @@ window.pfSetupTestiClamp();
     var first = cards[0], clone0 = scroller.children[cards.length];
     function loopLen() { return clone0.offsetLeft - first.offsetLeft; }
 
+    /* perf: the loop length and the video list used to be read from the DOM inside every
+       animation frame (offsetLeft and querySelectorAll each force a full layout, once per
+       ticker, about sixty times a second). They are now measured only when something can
+       actually change them: a new clone set, a resize, fonts landing, images decoding.
+       The motion itself is unchanged - same speed, same wrap point, same pauses. */
+    var L = 0, vids = [];
+    var measureQueued = false, measureTimer = 0;
+    function measure() {
+      L = loopLen();
+      if (L > 0 && scroller.clientWidth > 0 && scroller.scrollWidth - scroller.clientWidth < L + 2 && scroller.children.length < cards.length * 8) {
+        addSet();
+        L = loopLen();
+      }
+      vids = scroller.querySelectorAll("video");
+    }
+    function queueMeasure() {
+      if (measureQueued) return;
+      measureQueued = true;
+      clearTimeout(measureTimer);
+      measureTimer = setTimeout(function () { measureQueued = false; measure(); }, 120);
+    }
+    /* measured together with the other strips after they are all built, so the page lays out once */
+    measureQueue.push(measure);
+    window.addEventListener("resize", queueMeasure);
+    window.addEventListener("load", queueMeasure);
+    window.addEventListener("orientationchange", queueMeasure);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(queueMeasure); }
+
     var pos = 0, last = 0, paused = false, hovered = false, visible = false, idleTimer = null;
+    var rafId = 0, looping = false, written = -1;
     function interact() {
       paused = true;
       clearTimeout(idleTimer);
@@ -410,12 +452,8 @@ window.pfSetupTestiClamp();
       hoverTarget.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hovered = true; });
       hoverTarget.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hovered = false; });
     }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.25 }).observe(hoverTarget);
-    } else { visible = true; }
     function videoPlaying() {
-      var vs = scroller.querySelectorAll("video");
-      for (var i = 0; i < vs.length; i++) if (!vs[i].paused && !vs[i].ended) return true;
+      for (var i = 0; i < vids.length; i++) if (!vids[i].paused && !vids[i].ended) return true;
       return false;
     }
     /* keep a swipe from opening the lightbox */
@@ -428,30 +466,41 @@ window.pfSetupTestiClamp();
     }, true);
 
     function frame(t) {
+      /* nothing on screen to animate: park the loop instead of measuring a hidden strip every frame */
+      if (!visible) { looping = false; rafId = 0; return; }
       var dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
       last = t;
-      var L = loopLen();
-      if (L > 0 && scroller.clientWidth > 0 && scroller.scrollWidth - scroller.clientWidth < L + 2 && scroller.children.length < cards.length * 8) addSet();
-      var running = !reduceMotion && L > 0 && visible && (nonstop || (!paused && !hovered)) && !document.hidden &&
+      var running = !reduceMotion && L > 0 && (nonstop || (!paused && !hovered)) && !document.hidden &&
         !document.body.classList.contains("lb-lock") && !videoPlaying();
       if (running) {
         pos += spd * dt;
         if (pos >= L) pos -= L;
-        scroller.scrollLeft = pos;
+        if (Math.abs(written - pos) > 0.4) { scroller.scrollLeft = pos; written = pos; }
       } else if (nonstop) {
         /* train strip ignores external scroll shifts and snaps back to its own position */
-        if (L > 0) { pos = pos % L; scroller.scrollLeft = pos; }
+        if (L > 0) { pos = pos % L; if (Math.abs(written - pos) > 0.4) { scroller.scrollLeft = pos; written = pos; } }
       } else {
-        pos = scroller.scrollLeft;
+        pos = scroller.scrollLeft; written = pos;
       }
       if (L > 0) {
         /* swiping past either end wraps into the duplicate set */
-        if (scroller.scrollLeft >= L) { scroller.scrollLeft -= L; pos = scroller.scrollLeft; }
-        else if (scroller.scrollLeft <= 0 && !running && pos <= 0) { scroller.scrollLeft = L - 1; pos = L - 1; }
+        if (scroller.scrollLeft >= L) { scroller.scrollLeft -= L; pos = scroller.scrollLeft; written = pos; }
+        else if (scroller.scrollLeft <= 0 && !running && pos <= 0) { scroller.scrollLeft = L - 1; pos = L - 1; written = pos; }
       }
-      requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    function start() {
+      if (looping) return;
+      looping = true;
+      last = 0;
+      rafId = requestAnimationFrame(frame);
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible) { pos = scroller.scrollLeft; written = pos; start(); }
+      }, { threshold: 0.25 }).observe(hoverTarget);
+    } else { visible = true; start(); }
   }
 
   document.querySelectorAll(".file-photos").forEach(function (scroller) {
@@ -498,6 +547,7 @@ window.pfSetupTestiClamp();
   })();
   document.querySelectorAll(".pf-vid-grid, .pf-testi-grid, .pf-sgrid, .pf-partners-grid").forEach(function (strip) { ticker(strip, strip); });
   if (window.pfSetupTestiClamp) window.pfSetupTestiClamp();
+  measureQueue.forEach(function (f) { f(); });
 })();
 
 /* ---- 9. Brief budget slider (EGP, 0 to 25,000). Unset until the visitor touches it ---- */
