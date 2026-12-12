@@ -100,8 +100,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opac
 /* ---------- sticky case-study stack ---------- */
 .p3-stack{position:relative;display:flex;flex-direction:column;gap:clamp(16px,3vh,34px)}
 .p3-stack .pf-rv{opacity:1!important;filter:none!important;transform:none!important}
+.p3-stack .pf-casehead{padding-inline-start:clamp(14px,2.4vw,30px);padding-inline-end:clamp(14px,2.4vw,30px);gap:clamp(12px,1.8vw,24px)}
+.p3-stack .pf-casenum{flex:0 0 auto;padding-inline-end:8px;line-height:1;font-size:clamp(34px,3.6vw,58px)!important;letter-spacing:.02em;color:#fedb0c!important;-webkit-text-fill-color:#fedb0c!important;filter:drop-shadow(0 0 12px rgba(255,170,50,.35))}
 .p3-stack .pf-case{position:sticky;top:calc(76px + var(--i,0) * 10px);will-change:transform;transform-origin:top center;
- border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);border:1px solid rgba(255,180,70,.16)}
+ border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55);border:1px solid rgba(255,180,70,.16)}
 .p3-stack .pf-casesub{color:#c6bba7;font-size:clamp(13px,1.1vw,16px)}
 
 /* service cards / featured / testimonials */
