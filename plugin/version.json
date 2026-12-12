@@ -3,7 +3,7 @@
  "notes": "نسخة 0.2.58: إصلاح المسافة الكبيرة اللي كانت بتدفع المحتوى لتحت في البانل — المحتوى بقى يبدأ من أول فوق. وكمان إصلاح ملف جوه البلجن كان بيوقف على الفوتوشوب القديم (2020/2018). التصدير بأكثر من مقاس زي ما هو.",
  "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.58.zip",
  "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 3436795,
- "sha256": "858fd1f9e069f7f19da98249baa4088a0f06daf099e298f9a19ce9c5c974b263",
+ "size": 3487760,
+ "sha256": "680a36f033d7f52c761abba405ad1c9ef38bd7a047028c69f5198cab5aeb6604",
  "updated": "2026-12-12"
 }
