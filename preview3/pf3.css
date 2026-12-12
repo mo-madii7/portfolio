@@ -146,11 +146,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opac
  .pf-hero-visual{order:-1}
  .pf-hero-ring{width:min(64vw,300px)}
  .pf-hero-name{font-size:clamp(48px,15vw,96px)}
- .pf-chip{padding:8px 12px;font-size:11px}
- .pf-chip-1{top:-2%;inset-inline-end:-2%}
- .pf-chip-2{top:34%;inset-inline-end:-6%}
- .pf-chip-3{bottom:20%;inset-inline-start:-6%}
- .pf-chip-4{bottom:-2%;inset-inline-start:2%}
+ .pf-hero-visual{display:grid!important;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:10px;padding:0}
+ .pf-hero-ring{grid-column:1/-1}
+ .pf-chip{position:static!important;inset:auto!important;padding:9px 14px;font-size:12px;width:auto!important;justify-self:center}
  .pf-shead-title{font-size:clamp(28px,8.4vw,44px)}
  .p3-stack .pf-rv{opacity:1!important;filter:none!important;transform:none!important}
 .p3-stack .pf-case{position:relative;top:auto!important;transform:none!important}
