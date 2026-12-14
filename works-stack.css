@@ -73,6 +73,13 @@
     0 calc(18px + var(--pf-dim, 0) * 22px) calc(46px + var(--pf-dim, 0) * 44px) rgb(0 0 0 / calc(0.5 + var(--pf-dim, 0) * 0.34)),
     0 8px 22px rgb(0 0 0 / 0.45);
 }
+/* the glow is a big blurred copy of the poster, the heaviest thing on the page.
+   It is drawn only for the card in front and the one right behind it, never for
+   the whole deck at once: thirteen of them at the same time is what exhausted a
+   phone's texture memory and left the posters black. Nothing changes for the
+   card you are actually looking at. */
+.pf-page.pf-cases-stack > .pf-case:not(.pf-near)::before { content: none; }
+
 /* a soft scrim in the bottom third only: transparent above, dark at the foot,
    so the photo stays the photo and the type still reads on top of it */
 .pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type::before {
@@ -405,6 +412,21 @@
   }
 }
 
+/* the breathing copy of the cover is a second copy of the poster on its own
+   composited layer; it only exists for the card in front and the one behind it */
+.pf-page.pf-cases-stack > .pf-case:not(.pf-near) .pf-cover-zoom { display: none; }
+
+/* the chips' glass needs a live snapshot of the poster behind it. Only the card
+   in front can show that glass: a card behind it is under the card in front, so
+   it does not pay for a snapshot. The glass itself is untouched */
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) .pf-casenum,
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) .pf-casekicker,
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) > .pf-casetoggle-wrap .pf-casetoggle,
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) > .pf-case-body {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* the one frame used to measure where each card sits in the page */
 /* the pile must close on its own last card: the page takes exactly the extra
    space the last card needs to reach the pin line, so no card is left showing
@@ -432,5 +454,9 @@
     transform-origin: 50% 50%;
     will-change: transform;
     transition: box-shadow 0.4s;
+  }
+  /* a card that is not in front is not kept on its own compositor layer */
+  .pf-page.pf-cases-stack:not(.pf-cases-open) > .pf-case:not(.pf-near) {
+    will-change: auto;
   }
 }
