@@ -154,6 +154,35 @@
       c.style.setProperty("--pf-zoom", zoom.toFixed(3));
       c.style.setProperty("--pf-num", num.toFixed(3));
     }
+    /* only the card in front and the one right behind it keep the expensive
+       parts (the blurred glow, the breathing cover, their own compositor
+       layer, the glass that needs a live snapshot of the poster). Thirteen
+       cards holding all of that at once is what turned a phone's posters
+       black; two of them is what the eye actually sees. */
+    var cur = -1;
+    for (var q = 0; q < vis.length; q++) { if (vis[q].__pfTop - y <= base + 40) cur = q; }
+    if (cur < 0) cur = 0;
+    markFocus(cur, null);
+  }
+
+  function markFocus(front, openCard) {
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var near, glass;
+      if (openCard) { near = c === openCard; glass = near; }
+      else {
+        var idx = vis.indexOf(c);
+        /* the card in front, plus the two below it that the window can already
+           show: everything further away is either covered by the card in front
+           or still below the window */
+        near = idx >= front && idx <= front + 2;
+        /* the card below the front one is on screen too, so it keeps its glass;
+           only the cards already covered by the front card lose it */
+        glass = near;
+      }
+      if (c.__pfNear !== near) { c.__pfNear = near; c.classList.toggle("pf-near", near); }
+      if (c.__pfGlass !== glass) { c.__pfGlass = glass; c.classList.toggle("pf-glass", glass); }
+    }
   }
 
   /* ---- the rail: one thin bar per case, beside the page ---- */
@@ -227,6 +256,7 @@
     }
     paintRail();
     if (open) {
+      markFocus(-1, document.querySelector(".pf-case.open") || null);
       cards.forEach(function (c) {
         c.__pfP = null;
         c.style.removeProperty("--pf-dim");
