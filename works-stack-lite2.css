@@ -1,0 +1,511 @@
+/* ===== Works page: every case study becomes a cover card, and the cards pile up =====
+   Each card is the case's own key image (the first photo already inside it),
+   full bleed, with the number, the badge, the title and the type laid over it.
+   The card sits narrower than the column, centred, and casts a warm blur of its
+   own image around itself. While scrolling, the covers pin under the nav and the
+   ones already read settle behind, smaller and very dark. Opening a case releases
+   the pile and the case reads exactly as before. Nothing is removed or invented. */
+
+/* ---------- the stage: the card plus the blur it casts ---------- */
+.pf-page.pf-cases-stack > .pf-case {
+  position: relative;
+  padding: 30px 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* the same cover, blurred and darkened, glowing around the card */
+.pf-page.pf-cases-stack > .pf-case::before {
+  content: "";
+  position: absolute;
+  inset: 2% -5%;
+  z-index: 0;
+  border-radius: 48px;
+  background-image: var(--pf-cover, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(96px) saturate(1.25) brightness(0.4);
+  /* the glow belongs to the card in front: as a card is covered, its glow goes
+     out, so a pile of covers never stacks into a wall of blurred blobs */
+  opacity: calc(0.62 * (1 - var(--pf-dim, 0)));
+  pointer-events: none;
+  /* the glow stays a glow: it fades out well before the edge, so no lettering
+     from the cover is ever legible inside it */
+  -webkit-mask-image: radial-gradient(58% 56% at 50% 50%, #000 6%, rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0) 78%);
+  mask-image: radial-gradient(58% 56% at 50% 50%, #000 6%, rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0) 78%);
+}
+
+/* the pile is its own motion, so the covers do not also run the page's reveal
+   (a card the visitor jumps past would otherwise stay invisible and blurred) */
+.pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* ---------- the card: the cover face ---------- */
+.pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type {
+  position: relative;
+  z-index: 1;
+  --pf-zoom: 1;
+  --pf-num: 1;
+  isolation: isolate;
+  width: min(74%, 960px);
+  margin-inline: auto;
+  height: var(--pf-cover-h, 486px);
+  min-height: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #0c0b0a;
+  background-image: var(--pf-cover, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 30px 80px rgb(0 0 0 / 0.6),
+    0 8px 22px rgb(0 0 0 / 0.45);
+  /* the deeper a card sits in the deck, the heavier the shadow it throws */
+  box-shadow:
+    0 calc(18px + var(--pf-dim, 0) * 22px) calc(46px + var(--pf-dim, 0) * 44px) rgb(0 0 0 / calc(0.5 + var(--pf-dim, 0) * 0.34)),
+    0 8px 22px rgb(0 0 0 / 0.45);
+}
+/* the glow is a big blurred copy of the poster, the heaviest thing on the page.
+   It is drawn only for the card in front and the one right behind it, never for
+   the whole deck at once: thirteen of them at the same time is what exhausted a
+   phone's texture memory and left the posters black. Nothing changes for the
+   card you are actually looking at. */
+.pf-page.pf-cases-stack > .pf-case:not(.pf-near)::before { content: none; }
+
+/* a soft scrim in the bottom third only: transparent above, dark at the foot,
+   so the photo stays the photo and the type still reads on top of it */
+.pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    /* nothing over the artwork itself: no wash, no patch, no band. The only
+       darkening is the foot of the cover, and the number and badge carry their
+       own backdrops (below) */
+    linear-gradient(
+    to top,
+    rgb(5 4 3 / 0.98) 0%,
+    rgb(5 4 3 / 0.97) 26%,
+    rgb(5 4 3 / 0.95) 34%,
+    rgb(5 4 3 / 0.9) 41%,
+    rgb(5 4 3 / 0.74) 46%,
+    rgb(5 4 3 / 0.36) 51%,
+    rgb(5 4 3 / 0.06) 56%,
+    rgb(5 4 3 / 0) 60%,
+    rgb(5 4 3 / 0) 100%
+  );
+}
+/* the card behind goes dark, still a card, never a flat black bar */
+.pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: #050404;
+  opacity: var(--pf-dim, 0);
+}
+
+.pf-page.pf-cases-stack > .pf-case .pf-casehead {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 26px 32px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto auto;
+  column-gap: 18px;
+  align-items: end;
+}
+.pf-page.pf-cases-stack > .pf-case .pf-casehead-text {
+  display: contents;
+}
+/* number: small and quiet, in the corner the language starts from
+   (right in Arabic, left in English) */
+.pf-page.pf-cases-stack > .pf-case .pf-casenum {
+  grid-area: 1 / 1;
+  justify-self: start;
+  align-self: start;
+  margin: 0;
+  font-size: clamp(20px, 1.9vw, 27px);
+  line-height: 1;
+  opacity: 1;
+  padding: 5px 10px 7px;
+  border-radius: 10px;
+  /* the site's own glass, kept: a white sheen over a dark tint, blurred, so the
+     poster behind melts under the chip instead of fighting the number */
+  background:
+    linear-gradient(150deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.09));
+  border: 1px solid rgb(255 255 255 / 0.24);
+  -webkit-backdrop-filter: blur(14px) brightness(0.42) saturate(150%);
+  backdrop-filter: blur(14px) brightness(0.42) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    0 6px 18px rgb(0 0 0 / 0.45);
+  text-shadow:
+    0 2px 20px rgb(0 0 0 / 0.95),
+    0 1px 4px rgb(0 0 0 / 0.9),
+    0 0 1px rgb(0 0 0 / 0.9) !important;
+}
+/* title: bottom-start */
+.pf-page.pf-cases-stack > .pf-case .pf-casetitle {
+  grid-area: 4 / 1;
+  justify-self: start;
+  align-self: end;
+  max-width: 100%;
+  margin: 0;
+  text-align: start;
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #f8f3e9;
+  -webkit-text-fill-color: currentColor;
+  background-image: none;
+  text-shadow:
+    0 2px 26px rgb(0 0 0 / 0.9),
+    0 1px 6px rgb(0 0 0 / 0.85),
+    0 0 2px rgb(0 0 0 / 0.8);
+}
+/* type / sub: under the title */
+.pf-page.pf-cases-stack > .pf-case .pf-casesub {
+  grid-area: 5 / 1;
+  justify-self: start;
+  align-self: end;
+  margin: 8px 0 0;
+  max-width: 46ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgb(242 237 228 / 0.82);
+  text-shadow:
+    0 1px 18px rgb(0 0 0 / 0.95),
+    0 1px 4px rgb(0 0 0 / 0.85);
+}
+/* badge: under the number, on the same start side, so the two read as one
+   piece of information about the case */
+.pf-page.pf-cases-stack > .pf-case .pf-casekicker {
+  grid-area: 2 / 1;
+  justify-self: start;
+  align-self: start;
+  margin: 8px 0 0;
+  /* it now sits over the cover, so it carries its own chip and reads on a
+     white poster as well as on a photo */
+  font-size: 11px;
+  padding: 5px 11px;
+  background:
+    linear-gradient(150deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 60%, rgb(255 255 255 / 0.08)) !important;
+  border: 1px solid rgb(255 255 255 / 0.22) !important;
+  -webkit-backdrop-filter: blur(14px) brightness(0.40) saturate(150%) !important;
+  backdrop-filter: blur(14px) brightness(0.40) saturate(150%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 8px 22px rgb(0 0 0 / 0.4);
+}
+.pf-page.pf-cases-stack > .pf-case > .pf-casetoggle-wrap {
+  position: absolute;
+  /* the stage is wider than the card, so the button is lined up with the card
+     itself and kept inside it, clear of its edge and its lettering */
+  top: 52px;
+  inset-inline: 0;
+  width: min(74%, 960px);
+  margin-inline: auto;
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: 22px;
+  z-index: 4;
+  /* a covered card's button is not a thing anyone should see or hit */
+  opacity: calc((1 - var(--pf-dim, 0)) * (1 - var(--pf-dim, 0)));
+}
+/* the button sits over the cover now, so it carries its own dark chip and
+   reads on a white poster as well as on a photo */
+.pf-page.pf-cases-stack > .pf-case > .pf-casetoggle-wrap .pf-casetoggle {
+  /* glass.css's button, kept, with a dark tint under it so it still reads on a
+     white poster */
+  background:
+    linear-gradient(150deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.09)) !important;
+  border: 1px solid rgb(255 255 255 / 0.22) !important;
+  -webkit-backdrop-filter: blur(16px) brightness(0.38) saturate(150%) !important;
+  backdrop-filter: blur(16px) brightness(0.38) saturate(150%) !important;
+  color: #f6f0e6 !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 14px 34px rgb(0 0 0 / 0.4) !important;
+}
+
+/* the cover itself breathes: a copy of the image that very slowly settles from
+   1.06 back to 1 while the card is the one in front, so the card has life */
+.pf-page.pf-cases-stack > .pf-case .pf-cover-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--pf-cover, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(var(--pf-zoom, 1));
+  transition: transform 0.6s linear;
+}
+
+/* the number is the first thing to move: it lifts and steps back as the card
+   is covered, and comes back down when the card is in front again */
+.pf-page.pf-cases-stack > .pf-case .pf-casenum {
+  transform: translateY(calc((1 - var(--pf-num, 1)) * -7px));
+  opacity: calc(0.45 + 0.55 * var(--pf-num, 1));
+}
+
+/* on a desktop the card under the pointer lifts and its rule grows */
+@media (min-width: 760px) {
+  .pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pf-page.pf-cases-stack > .pf-case:hover > .pf-rv:first-of-type {
+    transform: translateY(-7px);
+    box-shadow:
+      0 42px 96px rgb(0 0 0 / 0.72),
+      0 12px 28px rgb(0 0 0 / 0.5);
+  }
+  .pf-page.pf-cases-stack > .pf-case:hover .pf-casetitle::after {
+    width: 104px;
+  }
+}
+
+/* the thin progress rail beside the page: one bar per case, the one you are on
+   carries his orange */
+.pf-rail {
+  position: fixed;
+  top: 50%;
+  inset-inline-end: 12px;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.pf-rail span {
+  display: block;
+  width: 2px;
+  height: 13px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.16);
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s;
+}
+.pf-rail span.on {
+  height: 24px;
+  background: #ff7a18;
+}
+@media (max-width: 759px) {
+  .pf-rail { display: none; }
+}
+
+/* the body of an opened case carries on the same card */
+.pf-page.pf-cases-stack > .pf-case > .pf-case-body {
+  width: min(74%, 960px);
+  margin-inline: auto;
+  padding: 10px 40px 46px;
+  border-radius: 0 0 18px 18px;
+  /* the opened case keeps the site's glass panel, not a flat black slab */
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.018) 60%, rgb(255 255 255 / 0.04)),
+    rgb(9 8 7 / 0.84) !important;
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border-top: 0 !important;
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 30px 80px rgb(0 0 0 / 0.6);
+}
+.pf-page.pf-cases-stack > .pf-case.open > .pf-rv:first-of-type {
+  border-radius: 18px 18px 0 0;
+  box-shadow: none;
+}
+
+@media (max-width: 759px) {
+  .pf-page.pf-cases-stack {
+    --pf-cover-h: min(430px, 52vh);
+  }
+  /* a phone shows the poster almost whole, so the poster's own printed corner
+     (its number, its label and the dot) lands right under the new chips. The
+     cover is cropped tighter here, the same way the wide layout already crops
+     it, so that printed row goes out of frame instead of being covered */
+  .pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type,
+  .pf-page.pf-cases-stack > .pf-case .pf-cover-zoom {
+    background-size: 136% auto;
+    background-position: center 64%;
+  }
+  .pf-page.pf-cases-stack > .pf-case {
+    padding: 16px 0 !important;
+  }
+  .pf-page.pf-cases-stack > .pf-case > .pf-rv:first-of-type,
+  .pf-page.pf-cases-stack > .pf-case > .pf-case-body {
+    width: 92%;
+  }
+  .pf-page.pf-cases-stack > .pf-case .pf-casehead {
+    padding: 16px 18px 78px;
+  }
+  /* on a phone the number takes the top-start corner and the button moves to
+     the opposite corner, so neither sits over the title or crowds the other */
+  .pf-page.pf-cases-stack > .pf-case > .pf-casetoggle-wrap {
+    top: 30px;
+    inset-inline: 0;
+    width: 92%;
+    margin-inline: auto;
+    justify-content: flex-end;
+    padding-inline: 0 12px;
+  }
+  .pf-page.pf-cases-stack > .pf-case > .pf-casetoggle-wrap .pf-casetoggle {
+    font-size: 12px !important;
+    padding: 7px 13px !important;
+    gap: 6px;
+    background: rgb(12 11 10 / 0.82) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .pf-page.pf-cases-stack > .pf-case .pf-casetitle {
+    font-size: clamp(19px, 5.4vw, 24px);
+    line-height: 1.3;
+    max-width: 100%;
+  }
+  .pf-page.pf-cases-stack > .pf-case .pf-casesub {
+    font-size: 12.5px;
+    margin-top: 5px;
+  }
+  /* the phone's floating assistant button owns the bottom-start corner, so the
+     badge moves up under the number, on its own solid chip, and stays fully visible */
+  .pf-page.pf-cases-stack > .pf-case .pf-casekicker {
+    grid-area: 2 / 1;
+    justify-self: start;
+    align-self: start;
+    margin: 8px 0 0;
+    font-size: 11px;
+    padding: 5px 11px;
+    background:
+      linear-gradient(150deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 60%, rgb(255 255 255 / 0.08)) !important;
+  }
+  .pf-page.pf-cases-stack > .pf-case .pf-casenum {
+    grid-area: 1 / 1;
+    justify-self: start;
+    font-size: 24px;
+  }
+  .pf-page.pf-cases-stack > .pf-case > .pf-case-body {
+    padding: 8px 18px 34px;
+  }
+}
+
+/* keep the whole deck inside the window on short screens */
+@media (min-width: 760px) {
+  .pf-page.pf-cases-stack {
+    --pf-cover-h: min(500px, 54vh);
+  }
+}
+
+/* the breathing copy of the cover is a second copy of the poster on its own
+   composited layer; it only exists for the card in front and the one behind it */
+.pf-page.pf-cases-stack > .pf-case:not(.pf-near) .pf-cover-zoom { display: none; }
+
+/* the chips' glass needs a live snapshot of the poster behind it. Only the card
+   in front can show that glass: a card behind it is under the card in front, so
+   it does not pay for a snapshot. The glass itself is untouched */
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) .pf-casenum,
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) .pf-casekicker,
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) > .pf-casetoggle-wrap .pf-casetoggle,
+.pf-page.pf-cases-stack > .pf-case:not(.pf-glass) > .pf-case-body {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* the one frame used to measure where each card sits in the page */
+/* the pile must close on its own last card: the page takes exactly the extra
+   space the last card needs to reach the pin line, so no card is left showing
+   a band of itself above it (measured in works-stack.js) */
+.pf-page.pf-cases-stack {
+  padding-bottom: var(--pf-pad-end, 0px) !important;
+}
+
+.pf-page.pf-cases-stack.pf-measuring > .pf-case {
+  position: static !important;
+  transform: none !important;
+}
+
+/* ---------- the pile ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .pf-page.pf-cases-stack:not(.pf-cases-open) > .pf-case:not(.pf-filtered-out) {
+    position: sticky;
+    isolation: isolate;
+    top: calc(var(--pf-stack-base, 58px) + var(--pf-stack-i, 0) * var(--pf-stack-step, 0px));
+    /* a link straight to a case (search, featured strip) lands it exactly where it pins;
+       the page's 62px scroll padding is already added by the browser */
+    scroll-margin-top: calc(var(--pf-stack-base, 58px) + var(--pf-stack-i, 0) * var(--pf-stack-step, 0px) - 62px);
+    z-index: calc(20 + var(--pf-stack-i, 0));
+    transform: translateY(var(--pf-shift, 0px)) rotate(var(--pf-rot, 0deg)) scale(var(--pf-scale, 1));
+    transform-origin: 50% 50%;
+    will-change: transform;
+    transition: box-shadow 0.4s;
+  }
+  /* a card that is not in front is not kept on its own compositor layer */
+  .pf-page.pf-cases-stack:not(.pf-cases-open) > .pf-case:not(.pf-near) {
+    will-change: auto;
+  }
+}
+
+/* ---------- the phone build: same look, nothing that needs live compositing ----------
+   On a phone the chips, the glow and the breathing cover are drawn without
+   backdrop-filter and without a large blur, so no card asks the GPU for a live
+   snapshot or a big filtered layer. The glass becomes an opaque tint with the
+   same sheen and border, the glow becomes a warm halo painted once, and the
+   poster itself is untouched. */
+@media (max-width: 759px) {
+  .pf-page.pf-cases-stack > .pf-case .pf-casenum,
+  .pf-page.pf-cases-stack > .pf-case .pf-casekicker,
+  .pf-page.pf-cases-stack > .pf-case > .pf-casetoggle-wrap .pf-casetoggle,
+  .pf-page.pf-cases-stack > .pf-case > .pf-case-body {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* the chip: the same white sheen over a dark tint, tinted solid instead of blurred */
+  .pf-page.pf-cases-stack > .pf-case .pf-casenum,
+  .pf-page.pf-cases-stack > .pf-case .pf-casekicker {
+    background:
+      linear-gradient(150deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.09)),
+      rgb(15 13 12 / 0.88) !important;
+  }
+  .pf-page.pf-cases-stack > .pf-case > .pf-case-body {
+    background:
+      linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.018) 60%, rgb(255 255 255 / 0.04)),
+      rgb(9 8 7 / 0.97) !important;
+  }
+  /* the glow: a warm halo painted once, no blurred copy of the poster */
+  .pf-page.pf-cases-stack > .pf-case::before {
+    background-image: radial-gradient(62% 58% at 50% 52%, rgb(255 158 74 / 0.20), rgb(255 122 24 / 0.09) 46%, rgb(0 0 0 / 0) 78%) !important;
+    filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  /* no second composited copy of the poster and no forced layer on the phone */
+  .pf-page.pf-cases-stack > .pf-case .pf-cover-zoom { display: none !important; }
+  .pf-page.pf-cases-stack:not(.pf-cases-open) > .pf-case { will-change: auto !important; }
+}
+
+/* ---------- a passed card leaves the render ----------
+   In the pile every card sits on the same pin line, so a card the visitor has
+   already passed is completely behind the card in front of it: it is taken out
+   of the render entirely instead of being dimmed and kept alive. That is what
+   stops the phone from holding six full-size poster layers at case 6. */
+.pf-page.pf-cases-stack > .pf-case.pf-gone > .pf-rv:first-of-type { visibility: hidden; }
+.pf-page.pf-cases-stack > .pf-case.pf-gone { box-shadow: none !important; transform: none !important; will-change: auto !important; }
+.pf-page.pf-cases-stack > .pf-case.pf-gone::before { content: none !important; }
+/* a card still below the window carries no transform and no layer at all */
+.pf-page.pf-cases-stack:not(.pf-cases-open) > .pf-case:not(.pf-near) { transform: none !important; }
