@@ -1789,3 +1789,35 @@ html[data-wtab="montage"] .pf-case,html[data-wtab="montage"] .pf-feat-strip,html
 .pf-novel-wrap{position:relative}
 .pf-novel-cta{position:absolute;left:50%;top:58%;transform:translateX(-50%);z-index:4;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease;white-space:nowrap}
 .pf-novel-wrap:has(.pf-novel.on) .pf-novel-cta{opacity:1;visibility:visible;pointer-events:auto}
+
+/* ---- v=2026-12-16a: compositor marquees for the non-stop strips.
+   The strip is wrapped in a clipping box and moved with a transform animation instead of
+   scrolling it from JavaScript every frame: identical speed, direction and loop point,
+   but no layout, style recalc or repaint per frame. ---- */
+.pf-mq-clip { overflow: hidden; }
+.pf-strip.pf-mq-run {
+  overflow: visible !important;
+  scroll-snap-type: none !important;
+  overscroll-behavior-x: none !important;
+  will-change: transform;
+  animation-name: pfMqX;
+  animation-duration: 60s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-play-state: paused;
+}
+@keyframes pfMqX {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(calc(-1 * var(--pf-loop, 0px)), 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-strip.pf-mq-run { animation: none !important; }
+}
+/* mobile: the gold heading sweep and the arrows nudge settle after one pass instead of
+   repainting the page forever (they still run exactly as before, just once) */
+@media (max-width: 600px) {
+  .pf-contact-title { animation-iteration-count: 1 !important; }
+  .pf-casetoggle-arrow,
+  .pf-vidgroup-toggle .pf-casetoggle-arrow { animation-iteration-count: 1 !important; }
+}
