@@ -1,7 +1,7 @@
 /* Mo.Madii7 portfolio — offline shell + installable app.
    Pages always try the network first so a new delivery code or a fresh edit shows up.
    Only same-origin GET files are cached; the delivery API on the worker domain is never touched. */
-var CACHE = "mo-portfolio-v2";
+var CACHE = "mo-portfolio-v3";
 var CORE = ["./", "./manifest.webmanifest", "./images/pwa-192.png", "./images/pwa-512.png"];
 
 self.addEventListener("install", function (e) {
