@@ -388,13 +388,6 @@ window.pfSetupTestiClamp();
     /* services strip also runs non-stop like the train (owner request), keeping its own speed */
     var nonstop = train || scroller.classList.contains("pf-sgrid");
     var spd = train ? 65 : SPEED; /* partners strip runs a bit faster per client request */
-    /* compositor marquee: the non-stop strips are moved by a CSS transform animation on the
-       scroll box instead of writing scrollLeft on every animation frame. Same speed, same
-       direction, same loop point and the same pause conditions; no layout or repaint per frame. */
-    /* the services strip is left on the classic scrollLeft path: its cards are frosted glass
-       (backdrop-filter), and a clipping wrapper around them changes the colour of the glass,
-       so that strip keeps the old motion to stay pixel-identical. */
-    var composited = train && !reduceMotion;
     var cards = Array.prototype.slice.call(scroller.children);
     if (cards.length < 2) return;
     scroller.classList.add("pf-strip");
@@ -422,7 +415,7 @@ window.pfSetupTestiClamp();
        ticker, about sixty times a second). They are now measured only when something can
        actually change them: a new clone set, a resize, fonts landing, images decoding.
        The motion itself is unchanged - same speed, same wrap point, same pauses. */
-    var L = 0, vids = [], mq = null;
+    var L = 0, vids = [];
     var measureQueued = false, measureTimer = 0;
     function measure() {
       L = loopLen();
@@ -431,25 +424,6 @@ window.pfSetupTestiClamp();
         L = loopLen();
       }
       vids = scroller.querySelectorAll("video");
-      if (composited && L > 10) setupMarquee();
-    }
-    /* wrap the strip in a clipping box and let a transform animation move it */
-    function setupMarquee() {
-      if (!mq) {
-        /* the strip bleeds past its section with negative inline margins: the clipping box
-           takes those margins over so the strip keeps exactly the same box and width */
-        var mcs = getComputedStyle(scroller);
-        var clip = document.createElement("div");
-        clip.className = "pf-mq-clip";
-        clip.style.margin = mcs.margin;
-        scroller.parentNode.insertBefore(clip, scroller);
-        clip.appendChild(scroller);
-        scroller.style.margin = "0";
-        scroller.classList.add("pf-mq-run");
-        mq = clip;
-      }
-      scroller.style.setProperty("--pf-loop", L + "px");
-      scroller.style.animationDuration = (L / spd).toFixed(2) + "s";
     }
     function queueMeasure() {
       if (measureQueued) return;
@@ -493,18 +467,11 @@ window.pfSetupTestiClamp();
 
     function frame(t) {
       /* nothing on screen to animate: park the loop instead of measuring a hidden strip every frame */
-      if (!visible) { if (mq) scroller.style.animationPlayState = "paused"; looping = false; rafId = 0; return; }
+      if (!visible) { looping = false; rafId = 0; return; }
       var dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
       last = t;
       var running = !reduceMotion && L > 0 && (nonstop || (!paused && !hovered)) && !document.hidden &&
         !document.body.classList.contains("lb-lock") && !videoPlaying();
-      if (mq) {
-        /* compositor marquee: only the play-state is touched, the motion itself runs off the main thread */
-        var mqState = running ? "running" : "paused";
-        if (scroller.style.animationPlayState !== mqState) scroller.style.animationPlayState = mqState;
-        rafId = requestAnimationFrame(frame);
-        return;
-      }
       if (running) {
         pos += spd * dt;
         if (pos >= L) pos -= L;
@@ -532,7 +499,6 @@ window.pfSetupTestiClamp();
       new IntersectionObserver(function (es) {
         visible = es[0].isIntersecting;
         if (visible) { pos = scroller.scrollLeft; written = pos; start(); }
-        else if (mq) scroller.style.animationPlayState = "paused";
       }, { threshold: 0.25 }).observe(hoverTarget);
     } else { visible = true; start(); }
   }
