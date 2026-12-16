@@ -391,7 +391,10 @@ window.pfSetupTestiClamp();
     /* compositor marquee: the non-stop strips are moved by a CSS transform animation on the
        scroll box instead of writing scrollLeft on every animation frame. Same speed, same
        direction, same loop point and the same pause conditions; no layout or repaint per frame. */
-    var composited = nonstop && !reduceMotion;
+    /* the services strip is left on the classic scrollLeft path: its cards are frosted glass
+       (backdrop-filter), and a clipping wrapper around them changes the colour of the glass,
+       so that strip keeps the old motion to stay pixel-identical. */
+    var composited = train && !reduceMotion;
     var cards = Array.prototype.slice.call(scroller.children);
     if (cards.length < 2) return;
     scroller.classList.add("pf-strip");
