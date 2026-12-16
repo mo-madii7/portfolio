@@ -169,7 +169,7 @@
 
   var H = Math.max(document.documentElement.scrollHeight, 1200);
   var count = mobile
-    ? Math.max(10, Math.min(18, Math.round(H / 450)))
+    ? Math.max(6, Math.min(8, Math.round(H / 900)))
     : Math.max(9, Math.min(13, Math.round(H / 800)));
 
   /* even spread over the whole page: shuffled grid cells, one shape per cell, small jitter */
