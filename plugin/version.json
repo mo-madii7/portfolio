@@ -1,9 +1,9 @@
 {
- "version": "0.2.58",
- "notes": "نسخة 0.2.58: إصلاح المسافة الكبيرة اللي كانت بتدفع المحتوى لتحت في البانل — المحتوى بقى يبدأ من أول فوق. وكمان إصلاح ملف جوه البلجن كان بيوقف على الفوتوشوب القديم (2020/2018). التصدير بأكثر من مقاس زي ما هو.",
- "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.58.zip",
- "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Install.vbs",
- "size": 3487760,
- "sha256": "680a36f033d7f52c761abba405ad1c9ef38bd7a047028c69f5198cab5aeb6604",
- "updated": "2026-12-12"
+ "version": "0.2.63",
+ "notes": "نسخة 0.2.63: إصلاح خطأ «Invalid enumeration value» في النسخة المدموجة — الأكشنات بقت تتشغّل بره الأرتبورد، ولو فشلت بترجع للحالة اللي قبلها. وكمان إصلاح الزرار اللي كان بيتكرر، وتحديث في أدوات النص والوجهة وقوة البرومبت.",
+ "zip": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-0.2.63.zip",
+ "setup": "https://mo-madii7.github.io/portfolio/plugin/MO-Plugin-Setup-0.2.63.exe",
+ "size": 3376971,
+ "sha256": "90385d47f0cc72ae3538364187843e09a36e1382041c23e8f88f310b36cd5502",
+ "updated": "2026-12-18"
 }
