@@ -479,7 +479,7 @@
     bar.type = "button";
     bar.setAttribute("aria-haspopup", "listbox");
     bar.setAttribute("aria-expanded", state.open ? "true" : "false");
-    bar.appendChild(mk("span", "bs-select-num", cur ? cur.num : "٠٠"));
+    if (cur) bar.appendChild(mk("span", "bs-select-num", cur.num));
     bar.appendChild(mk("span", "bs-select-name", cur ? (state.lang === "ar" ? cur.ar : cur.en) : T("pick")));
     bar.appendChild(mk("span", "bs-select-arrow"));
     bar.addEventListener("click", function () { state.open = !state.open; render(); });
