@@ -18,7 +18,6 @@
       introLead: "جاوب على الأسئلة دي في ٥ دقايق. إجاباتك هي اللي بتحدد الستايل والاتجاه البصري والرؤية اللي الشغل هيتبنى عليها. كل ما كانت أدق، كل ما الشغل طلع أدق.",
       facts: ["<b>٦</b> خطوات", "<b>٥</b> دقايق", "بيتحفظ تلقائي", "بيتبعت لما تدوس ابعت"],
       start: "ابدأ البريف",
-      importBtn: "استيراد بريف محفوظ",
       resumeText: "عندك بريف محفوظ على الجهاز ده — تحب تكمّل ولا تبدأ من الأول؟",
       resumeBtn: "كمّل من حيث وقفت",
       restartBtn: "ابدأ من الأول",
@@ -49,8 +48,7 @@
       send: "ابعت البريف",
       sending: "بيبعت…",
       sent: "وصل! البريف اتبعت، وهيرد عليك محمد قريب.",
-      sendErr: "الإرسال ماقدرش يكمل. جرّب تاني، أو نزّل الـ JSON وابعته على واتساب.",
-      download: "تنزيل البريف (JSON)",
+      sendErr: "الإرسال ماقدرش يكمل. جرّب تاني بعد شوية.",
       print: "تنزيل ملخص PDF",
       copy: "نسخ الملخص",
       edit: "تعديل الإجابات",
@@ -71,7 +69,6 @@
       introLead: "Five minutes, six steps. Your answers set the style, the visual direction and the vision the work is built on. The sharper your answers, the sharper the work.",
       facts: ["<b>6</b> steps", "<b>5</b> minutes", "Autosaved", "Sends when you press send"],
       start: "Start the brief",
-      importBtn: "Import a saved brief",
       resumeText: "You have a saved brief on this device. Continue it or start fresh?",
       resumeBtn: "Continue where I stopped",
       restartBtn: "Start fresh",
@@ -102,8 +99,7 @@
       send: "Send the brief",
       sending: "Sending…",
       sent: "Done! The brief was sent, and Mohamad will reply soon.",
-      sendErr: "Sending didn't go through. Try again, or download the JSON and send it on WhatsApp.",
-      download: "Download brief (JSON)",
+      sendErr: "Sending didn't go through. Try again in a moment.",
       print: "Download summary PDF",
       copy: "Copy the summary",
       edit: "Edit answers",
@@ -426,7 +422,6 @@
     $("introLead").textContent = t("introLead");
     $("introFacts").innerHTML = t("facts").map(function (f) { return '<span class="fact">' + f + "</span>"; }).join("");
     $("startBtn").textContent = t("start");
-    $("importBtn").textContent = t("importBtn");
     $("resumeText").textContent = t("resumeText");
     $("resumeBtn").textContent = t("resumeBtn");
     $("restartBtn").textContent = t("restartBtn");
@@ -899,20 +894,18 @@
 
     var acts = el("div", "actions");
     var b0 = el("button", "btn btn-primary", t("send")); b0.type = "button"; b0.id = "sendBtn";
-    var b1 = el("button", "btn btn-ghost", t("download")); b1.type = "button"; b1.id = "dlBtn";
     var b2 = el("button", "btn btn-ghost", t("print")); b2.type = "button"; b2.id = "printBtn";
     var b3 = el("button", "btn btn-ghost", t("copy")); b3.type = "button"; b3.id = "copyBtn";
     var b4 = el("button", "btn btn-ghost", t("edit")); b4.type = "button"; b4.id = "editBtn";
     var b5 = el("button", "btn btn-ghost", t("fresh")); b5.type = "button"; b5.id = "freshBtn";
     acts.appendChild(b0);
-    [b1, b2, b3, b4, b5].forEach(function (b) { acts.appendChild(b); });
+    [b2, b3, b4, b5].forEach(function (b) { acts.appendChild(b); });
     var st = el("p", "err-msg");
     st.id = "sendStatus";
     host.appendChild(acts);
     host.appendChild(st);
     b0.addEventListener("click", function () { submitBrief(b0, st); });
 
-    b1.addEventListener("click", downloadJSON);
     b2.addEventListener("click", printSummary);
     b3.addEventListener("click", copySummary);
     b4.addEventListener("click", function () { state.step = 1; renderStep(); });
@@ -1031,25 +1024,6 @@
     return L.join("\n");
   }
 
-  function downloadJSON() {
-    var payload = {
-      tool: "alsumoud-brief",
-      version: VERSION,
-      exported_at: new Date().toISOString(),
-      lang: state.lang,
-      answers: state.answers,
-      summary: { direction: directionLine(), text: plainText() }
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "brief-" + slug() + "-" + stamp() + ".json";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
-    toast(state.lang === "ar" ? "الملف اتنزّل" : "File downloaded");
-  }
-
   function printSummary() {
     var old = document.title;
     document.title = "brief-" + slug() + "-" + stamp();
@@ -1091,24 +1065,6 @@
     $("resume").hidden = true;
     renderRail();
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  /* ---------------- الاستيراد ---------------- */
-  function importFile(file) {
-    var r = new FileReader();
-    r.onload = function () {
-      try {
-        var d = JSON.parse(String(r.result));
-        var ans = d && d.answers ? d.answers : (d && d.answers === undefined && typeof d === "object" ? d : null);
-        if (!ans || typeof ans !== "object") throw new Error("bad");
-        state.answers = ans;
-        if (d.lang === "en" || d.lang === "ar") state.lang = d.lang;
-        applyShell();
-        toast(t("imported"));
-        renderResult();
-      } catch (e) { toast(t("importErr")); }
-    };
-    r.readAsText(file);
   }
 
   /* ---------------- التنقل ---------------- */
@@ -1170,11 +1126,6 @@
       else goStart();
     });
     $("restartBtn").addEventListener("click", resetAll);
-    $("importBtn").addEventListener("click", function () { $("fileInput").click(); });
-    $("fileInput").addEventListener("change", function (e) {
-      if (e.target.files && e.target.files[0]) importFile(e.target.files[0]);
-      e.target.value = "";
-    });
     $("nextBtn").addEventListener("click", next);
     $("backBtn").addEventListener("click", back);
     $("langBtn").addEventListener("click", function () {
