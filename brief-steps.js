@@ -657,9 +657,9 @@
     var list = vis();
     var out = [];
     var head = [];
-    if (val("service")) head.push(T("service") + ": " + labelOf("service", val("service")));
+    if (val("service")) head.push(pick(["الخدمة", "Service"]) + ": " + labelOf("service", val("service")));
     if (val("workType")) head.push(labelOf("workType", val("workType")));
-    if (head.length) out.push({ title: T("summary"), rows: head });
+    if (head.length) out.push({ title: pick(["الملخص", "Summary"]), rows: head });
     list.forEach(function (s) {
       var rows = [];
       s.fields.forEach(function (f) {
