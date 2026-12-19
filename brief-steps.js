@@ -334,7 +334,7 @@
 
     var head = mk("div", "bs-head");
     head.appendChild(mk("span", "bs-count", T("count").replace("{a}", state.step).replace("{b}", list.length + 1)));
-    var lb = mk("button", "bs-lang pf-pill", T("lang"));
+    var lb = mk("button", "bs-lang", T("lang"));
     lb.type = "button";
     lb.addEventListener("click", function () { state.lang = state.lang === "ar" ? "en" : "ar"; save(); render(); });
     head.appendChild(lb);
@@ -365,7 +365,7 @@
         var cur = state.answers[f.k];
         var sel = multi ? (Array.isArray(cur) ? cur.slice() : []) : (cur || "");
         f.opts.forEach(function (o) {
-          var b = mk("button", "bs-chip pf-pill", state.lang === "ar" ? o.ar : o.en);
+          var b = mk("button", "bs-chip", state.lang === "ar" ? o.ar : o.en);
           b.type = "button";
           var on = multi ? sel.indexOf(o.v) > -1 : sel === o.v;
           b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -405,11 +405,11 @@
     host.appendChild(err);
 
     var nav = mk("div", "bs-nav");
-    var back = mk("button", "bs-btn pf-pill", T("back")); back.type = "button";
+    var back = mk("button", "bs-btn", T("back")); back.type = "button";
     back.addEventListener("click", function () {
       if (state.step > 1) { state.step--; render(); }
     });
-    var nxt = mk("button", "bs-btn primary pf-pill pf-pill-ink", state.step === list.length ? T("last") : T("next")); nxt.type = "button";
+    var nxt = mk("button", "bs-btn primary", state.step === list.length ? T("last") : T("next")); nxt.type = "button";
     nxt.addEventListener("click", next);
     if (state.step > 1) nav.appendChild(back);
     nav.appendChild(nxt);
@@ -474,9 +474,9 @@
     host.appendChild(box);
 
     var nav = mk("div", "bs-nav");
-    var send = mk("button", "bs-btn primary pf-pill pf-pill-ink", T("send")); send.type = "button";
-    var again = mk("button", "bs-btn pf-pill", T("again")); again.type = "button";
-    var fresh = mk("button", "bs-btn pf-pill", T("newBrief")); fresh.type = "button";
+    var send = mk("button", "bs-btn primary", T("send")); send.type = "button";
+    var again = mk("button", "bs-btn", T("again")); again.type = "button";
+    var fresh = mk("button", "bs-btn", T("newBrief")); fresh.type = "button";
     var status = mk("p", "bs-status");
     send.addEventListener("click", function () { sendBrief(send, status); });
     again.addEventListener("click", function () { state.step = 1; render(); });
