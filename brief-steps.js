@@ -548,16 +548,25 @@
     return box;
   }
 
+  var siteLang = !!document.getElementById("pf-lang-toggle");
+  function pageLang() {
+    var l = (document.documentElement.lang || "ar").toLowerCase();
+    return l.indexOf("en") === 0 ? "en" : "ar";
+  }
+
   function render() {
+    if (siteLang) state.lang = pageLang();
     var list = vis();
     host.innerHTML = "";
 
     var head = mk("div", "bs-head");
     head.appendChild(mk("span", "bs-count", T("count").replace("{a}", state.step).replace("{b}", list.length + 1)));
-    var lb = mk("button", "bs-lang", T("lang"));
-    lb.type = "button";
-    lb.addEventListener("click", function () { state.lang = state.lang === "ar" ? "en" : "ar"; state.open = false; save(); render(); });
-    head.appendChild(lb);
+    if (!siteLang) {
+      var lb = mk("button", "bs-lang", T("lang"));
+      lb.type = "button";
+      lb.addEventListener("click", function () { state.lang = state.lang === "ar" ? "en" : "ar"; state.open = false; save(); render(); });
+      head.appendChild(lb);
+    }
     host.appendChild(head);
 
     var rail = mk("div", "bs-rail");
@@ -705,29 +714,83 @@
         if (v) fd.append(f.label[0], v);
       });
     });
+    fd.append("_honey", "");
     fd.append("_template", "table");
     fd.append("_captcha", "false");
     fd.append("_subject", "بريف خدمة: " + (labelOf("service", val("service")) || "") + " — " + (val("name") || ""));
-    fd.append("_honey", "");
     return fd;
+  }
+
+  function classicPost(data) {
+    var f = document.createElement("form");
+    f.method = "POST";
+    f.action = "https://formsubmit.co/" + MAIL;
+    f.style.display = "none";
+    data.append("_next", location.origin + location.pathname + "?sent=1#pf-brief");
+    data.forEach(function (v, k) {
+      var i = document.createElement("input");
+      i.type = "hidden"; i.name = k; i.value = v;
+      f.appendChild(i);
+    });
+    document.body.appendChild(f);
+    f.submit();
   }
 
   function sendBrief(btn, status) {
     btn.disabled = true;
     status.textContent = T("sending");
     var fd = buildFD();
-    function ok() { btn.textContent = T("sent"); status.textContent = T("sent"); }
-    function fail() { btn.disabled = false; status.textContent = T("err"); }
-    fetch(API + "/api/brief", { method: "POST", body: fd })
-      .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
-      .then(function (j) { if (!j || !j.ok) throw new Error("bad"); ok(); })
+    var t0 = Date.now();
+    function ok() {
+      btn.textContent = T("sent"); btn.disabled = true;
+      status.textContent = T("sent");
+      if (window.pfTrack) { try { window.pfTrack("brief-sent"); } catch (e) {} }
+    }
+    function emailNow(id) {
+      var ctrl = null, timer = null;
+      try {
+        if (window.AbortController) { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 30000); }
+      } catch (e) {}
+      fetch("https://formsubmit.co/ajax/" + MAIL, {
+        method: "POST", headers: { "Accept": "application/json" }, body: fd,
+        keepalive: true, signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) throw new Error("bad");
+        return r.json();
+      }).then(function () {
+        if (id) { try { fetch(API + "/api/brief-emailed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id }), keepalive: true }); } catch (e) {} }
+        ok();
+      }).catch(function () {
+        if (timer) clearTimeout(timer);
+        classicPost(fd);
+      });
+    }
+    var wctrl = null, wtimer = null;
+    try {
+      if (window.AbortController) { wctrl = new AbortController(); wtimer = setTimeout(function () { wctrl.abort(); }, 8000); }
+    } catch (e) {}
+    fetch(API + "/api/brief", { method: "POST", body: fd, signal: wctrl ? wctrl.signal : undefined })
+      .then(function (r) {
+        if (wtimer) clearTimeout(wtimer);
+        if (!r.ok) throw new Error("bad");
+        return r.json();
+      })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("bad");
+        ok();
+      })
       .catch(function () {
-        fetch("https://formsubmit.co/ajax/" + MAIL, { method: "POST", headers: { "Accept": "application/json" }, body: fd })
-          .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
-          .then(ok).catch(fail);
+        if (wtimer) clearTimeout(wtimer);
+        emailNow(null);
       });
   }
 
+  if (siteLang) {
+    try {
+      new MutationObserver(function () { state.open = false; render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    } catch (e) {}
+  }
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && state.open) { state.open = false; render(); }
   });
@@ -751,4 +814,10 @@
     if (n >= 1 && n <= vis().length + 1) state.step = n;
   }
   render();
+  if (qs.get("sent") === "1") {
+    var okB = mk("div", "bs-status ok");
+    okB.setAttribute("role", "status");
+    okB.textContent = T("sent");
+    host.insertBefore(okB, host.firstChild);
+  }
 })();
