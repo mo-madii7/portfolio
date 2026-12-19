@@ -509,6 +509,8 @@
         panel.appendChild(it);
       });
       wrap.appendChild(panel);
+      var col = wrap.closest ? wrap.closest(".pf-collapsible") : null;
+      if (col) { col.style.maxHeight = "none"; col.style.overflow = "visible"; }
     }
     return wrap;
   }
