@@ -152,9 +152,6 @@
             { v: "coffee", ar: "قهوة", en: "Coffee" },
             { v: "breakfast", ar: "فطار", en: "Breakfast" }
           ] },
-        { k: "deadline", type: "text",
-          label: ["موعد التسليم المطلوب", "Required deadline"],
-          ph: ["مثال: آخر الشهر", "e.g. end of the month"] }
       ]
     },
     {
@@ -890,7 +887,7 @@
 
     var meta = el("dl", "meta");
     [["name", "الاسم", "Name"], ["contact", "التواصل", "Contact"], ["restaurant", "المطعم", "Restaurant"],
-     ["city", "المدينة", "City"], ["deadline", "التسليم", "Deadline"]].forEach(function (row) {
+     ["city", "المدينة", "City"]].forEach(function (row) {
       var v = val(row[0]);
       if (!v) return;
       var d = el("div");
@@ -1031,7 +1028,6 @@
     push(state.lang === "ar" ? "التواصل" : "Contact", val("contact"));
     push(state.lang === "ar" ? "المطعم" : "Restaurant", val("restaurant"));
     push(state.lang === "ar" ? "المدينة" : "City", val("city"));
-    push(state.lang === "ar" ? "التسليم" : "Deadline", val("deadline"));
     return L.join("\n");
   }
 
@@ -1198,7 +1194,7 @@
     if (qs.get("demo") === "1") {
       state.answers = {
         name: "خالد الهاشمي", contact: "+968 9xxx xxxx", restaurant: "مطعم الصمود", city: "مسقط",
-        cuisine: ["yemeni", "omani", "turkish"], deadline: "آخر الشهر",
+        cuisine: ["yemeni", "omani", "turkish"],
         about: "مطعم مأكولات يمنية وعمانية وتركية، بقاله سنين في مسقط، والناس بتيجي عشان الطعم الأصلي والضيافة.",
         dishes: "المندي، الحنيذ، المشاوي، الشوربة اليمنية، والشاي العدني",
         branches: "فرعين — الخوير والسيب", newBranch: "فرع جديد في الموالح بداية السنة",
