@@ -57,7 +57,7 @@ body::after {
   background-image: url("brand-star.png"), url("brand-star.png"), url("brand-star.png"),
     url("brand-star.png"), url("brand-star.png"), url("brand-star.png");
   background-repeat: no-repeat;
-  background-position: 6% 10%, 93% 18%, 84% 72%, 12% 86%, 48% 42%, 72% 6%;
+  background-position: 6% 10%, 93% 30%, 84% 72%, 12% 86%, 48% 44%, 64% 26%;
   background-size: 26px 26px, 15px 15px, 34px 34px, 19px 19px, 11px 11px, 44px 44px;
   opacity: 0.14;
 }
@@ -75,9 +75,16 @@ body::after {
 .top {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 14px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
+}
+
+.brand-mark {
+  height: 44px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
 }
 
 .brand-sub {
@@ -743,6 +750,7 @@ dl.meta dd {
 /* ---------- mobile ---------- */
 @media (max-width: 620px) {
   .shell { padding: 18px 14px 56px; }
+  .brand-mark { height: 36px; }
   .card { padding: 22px 18px 20px; border-radius: 20px; }
   h2.step-title { font-size: 21px; }
   .intro h1 { font-size: 27px; }
