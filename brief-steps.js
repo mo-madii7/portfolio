@@ -733,9 +733,9 @@
       ".meta{font-size:11px;color:#5b6a7d;margin:0 0 18px}" +
       "section{margin:0 0 14px;padding:12px 14px;border:1px solid #dfe6ef;border-radius:10px;break-inside:avoid}" +
       "h2{font-size:12px;margin:0 0 8px;color:#0C3E77;letter-spacing:.3px}" +
-      "p{margin:0 0 6px;font-size:12px;display:flex;gap:8px}" +
-      ".k{color:#5b6a7d;min-width:38%;flex:0 0 auto}" +
-      ".v{color:#0b1524;font-weight:600}";
+      "p{margin:0 0 6px;font-size:12px;display:flex;gap:10px}" +
+      ".k{color:#5b6a7d;flex:0 0 34%}" +
+      ".v{color:#0b1524;font-weight:600;flex:1 1 auto}";
     var html = "<!doctype html><html dir='" + (ar ? "rtl" : "ltr") + "' lang='" + (ar ? "ar" : "en") + "'><head><meta charset='utf-8'><title>" +
       esc(T("summary")) + "</title><style>" + css + "</style></head><body><div class='top'></div><h1>" +
       esc(T("summary")) + "</h1><p class='meta'>" + date + "</p>" + body + "</body></html>";
