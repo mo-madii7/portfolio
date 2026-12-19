@@ -896,6 +896,7 @@ async function loadBriefs(){
   try {
     var r = await api("/api/site/briefs", {headers: hdrs()});
     var rows = r.briefs || [];
+    BR_ROWS = rows;
     el.innerHTML = rows.map(function(b, bi){
       var d = new Date(b.ts).toLocaleString("ar-EG", {timeZone:"Africa/Cairo"});
       var f = b.fields || {};
