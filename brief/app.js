@@ -57,11 +57,6 @@
       fresh: "بريف جديد",
       avoid: "تجنّب",
       prefer: "ألوان مفضلة",
-      budgetOpen: "لسه محددتش، مفتوح للاقتراحات",
-      budget: "الميزانية المتاحة (اختياري)",
-      egp: "ج.م",
-      pickBudget: "اختار ميزانيتك",
-      open: "مفتوح",
       balanced: "متوازن",
       leans: "أقرب لـ",
       dash: "—",
@@ -115,11 +110,6 @@
       fresh: "New brief",
       avoid: "Avoid",
       prefer: "Preferred colours",
-      budgetOpen: "Not decided yet, open to suggestions",
-      budget: "Available budget (optional)",
-      egp: "EGP",
-      pickBudget: "Pick your budget",
-      open: "Open",
       balanced: "Balanced",
       leans: "Leans",
       dash: "—",
@@ -164,8 +154,7 @@
           ] },
         { k: "deadline", type: "text",
           label: ["موعد التسليم المطلوب", "Required deadline"],
-          ph: ["مثال: آخر الشهر", "e.g. end of the month"] },
-        { k: "budget", type: "budget" }
+          ph: ["مثال: آخر الشهر", "e.g. end of the month"] }
       ]
     },
     {
@@ -625,59 +614,6 @@
     return wrap;
   }
 
-  function makeBudget(f) {
-    var wrap = el("div", "field");
-    var lab = el("div", "field-label");
-    lab.textContent = t("budget");
-    wrap.appendChild(lab);
-
-    var val = el("div", "budget-val");
-    var v = state.answers.budget;
-    var open = state.answers.budgetOpen === true;
-
-    var inp = document.createElement("input");
-    inp.type = "range";
-    inp.min = "0"; inp.max = "25000"; inp.step = "500";
-    inp.value = (v == null || v === "" || open) ? "0" : String(v);
-    inp.setAttribute("aria-label", t("budget"));
-
-    var scale = el("div", "budget-scale");
-    scale.appendChild(el("span", null, dig(0)));
-    scale.appendChild(el("span", null, dig((25000).toLocaleString("en-US")) + " " + t("egp")));
-
-    var check = el("label", "check");
-    var cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = open;
-    check.appendChild(cb);
-    check.appendChild(el("span", "box"));
-    check.appendChild(el("span", null, t("budgetOpen")));
-
-    function paint() {
-      var n = +inp.value;
-      inp.style.setProperty("--fill", (n / 25000 * 100) + "%");
-      val.textContent = cb.checked ? t("open") : (n > 0 ? dig(n.toLocaleString("en-US")) + " " + t("egp") : t("pickBudget"));
-    }
-    paint();
-    inp.addEventListener("input", function () {
-      cb.checked = false;
-      state.answers.budgetOpen = false;
-      setVal("budget", +inp.value);
-      paint();
-    });
-    cb.addEventListener("change", function () {
-      state.answers.budgetOpen = cb.checked;
-      if (cb.checked) { inp.value = "0"; setVal("budget", 0); }
-      save(); paint();
-    });
-
-    wrap.appendChild(val);
-    wrap.appendChild(inp);
-    wrap.appendChild(scale);
-    wrap.appendChild(check);
-    return wrap;
-  }
-
   function renderStep() {
     var host = $("steps");
     host.innerHTML = "";
@@ -708,7 +644,6 @@
       var node;
       if (f.type === "chips") node = makeChips(f);
       else if (f.type === "axes") node = makeAxes(f);
-      else if (f.type === "budget") node = makeBudget(f);
       else if (f.type === "select") node = makeSelect(f);
       else node = makeText(f);
 
@@ -875,11 +810,6 @@
 
     var head = el("div", "result-head");
     var left = el("div");
-    var logo = document.createElement("img");
-    logo.className = "result-logo";
-    logo.src = "brand-lockup.png";
-    logo.alt = "";
-    left.appendChild(logo);
     left.appendChild(el("div", "result-tag", t("resultTag")));
     head.appendChild(left);
     var today = new Date();
@@ -968,12 +898,6 @@
       d.appendChild(el("dd", null, v));
       meta.appendChild(d);
     });
-    if (state.answers.budgetOpen === true || val("budget") > 0) {
-      var d2 = el("div");
-      d2.appendChild(el("dt", null, t("budget")));
-      d2.appendChild(el("dd", null, state.answers.budgetOpen === true ? t("open") : dig((+val("budget")).toLocaleString("en-US")) + " " + t("egp")));
-      meta.appendChild(d2);
-    }
     host.appendChild(block(t("sMeta"), meta));
 
     var acts = el("div", "actions");
@@ -1013,14 +937,12 @@
     fd.append("نوع الخدمة", "بريف هوية ومحتوى" + (val("restaurant") ? " — " + val("restaurant") : ""));
     STEPS.forEach(function (s) {
       s.fields.forEach(function (f) {
-        if (f.type === "budget" || f.k === "name" || f.k === "contact") return;
+        if (f.k === "name" || f.k === "contact") return;
         var v = Array.isArray(state.answers[f.k]) ? labelsOf(f.k).join("، ") : val(f.k);
         if (f.k === "currentId") v = labelOf("currentId", v);
         if (v) fd.append(f.label[0], v);
       });
     });
-    if (state.answers.budgetOpen === true) fd.append("الميزانية المتاحة", "مفتوح للاقتراحات");
-    else if (+val("budget") > 0) fd.append("الميزانية المتاحة", (+val("budget")) + " EGP");
     fd.append("ملخص التوجه", plainText());
     fd.append("_template", "table");
     fd.append("_captcha", "false");
@@ -1110,8 +1032,6 @@
     push(state.lang === "ar" ? "المطعم" : "Restaurant", val("restaurant"));
     push(state.lang === "ar" ? "المدينة" : "City", val("city"));
     push(state.lang === "ar" ? "التسليم" : "Deadline", val("deadline"));
-    if (state.answers.budgetOpen === true) push(t("budget"), t("open"));
-    else if (+val("budget") > 0) push(t("budget"), (+val("budget")) + " EGP");
     return L.join("\n");
   }
 
@@ -1294,7 +1214,7 @@
         contentTypes: ["dishes", "reels", "offers", "menu-design"],
         goals: ["orders", "awareness", "food"], cadence: "monthly",
         goalText: "الناس تشوف الأكل وتطلب منه", vision: "إن الصمود يبقى اسم معروف للأكل اليمني في مسقط",
-        constraints: "اللوجو الحالي لازم يفضل", budget: 8000, budgetOpen: false
+        constraints: "اللوجو الحالي لازم يفضل"
       };
       state.step = TOTAL_STEPS;
       renderResult();
