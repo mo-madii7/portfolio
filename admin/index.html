@@ -35,6 +35,8 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
 .br-ok{background:#1f3a24;color:#b7e4c7;border:1px solid #2d5a3a}
 .br-miss{background:#5a1f1f;color:#ffd9d9;border:1px solid #a55}
 .br-fields{display:grid;gap:6px;margin-top:10px}
+.br-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.10)}
+.br-acts .dv-btn{padding:7px 14px;font-size:.85rem;line-height:1.2}
 .br-f{font-size:.92rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .br-f b{color:#c9a24b;font-weight:600;margin-inline-end:6px}
 </style>
@@ -201,6 +203,7 @@ details.hub-en summary{cursor:pointer;opacity:.7;font-size:.85rem}
       <p class="dv-hint">كل بريف اتبعت من فورم «ابدأ مشروعك بريف» بيتسجل هنا فورًا، حتى لو إيميل التنبيه اتأخر أو ماوصلش. الأحدث فوق. العلامة جنب كل بريف بتقول حالة إيميل التنبيه بتاعه.</p>
       <div class="dv-btn-row"><button class="dv-btn dv-btn-line" id="br-refresh" type="button">حدّث القائمة</button></div>
       <div id="br-list"></div>
+      <div id="br-sheet" aria-hidden="true" style="position:fixed;left:-20000px;top:0;width:794px;pointer-events:none"></div>
     </section>
 
     <section id="tab-ratings" class="hub-panel" hidden>
@@ -708,6 +711,184 @@ $("hub-enter").onclick = async function(){
 $("hub-key").addEventListener("keydown", function(e){ if(e.key==="Enter") $("hub-enter").click(); });
 
 var briefsLoaded = false;
+var BR_ROWS = [];
+function brDate(b){
+  try { return new Date(b.ts).toLocaleString("ar-EG", {timeZone:"Africa/Cairo"}); } catch(e){ return ""; }
+}
+function brPairs(b){
+  var f = b.fields || {}, out = [];
+  Object.keys(f).forEach(function(k){
+    var v = String(f[k] == null ? "" : f[k]);
+    if (!v.trim()) return;
+    if (k === "نوع الخدمة" && BR_SERVICES[v]) v = BR_SERVICES[v] + " (" + v + ")";
+    out.push([k, v]);
+  });
+  return out;
+}
+function brCopyText(b){
+  var f = b.fields || {};
+  var lines = ["بريف — " + (f["الاسم"] || "(بدون اسم)")];
+  lines.push("التاريخ: " + brDate(b));
+  lines.push("حالة إيميل التنبيه: " + (b.emailed ? "اتبعت" : "مش متأكد"));
+  lines.push("");
+  brPairs(b).forEach(function(p){ lines.push(p[0] + ": " + p[1]); });
+  return lines.join("\n");
+}
+function brSummaryText(b){
+  var f = b.fields || {};
+  var lines = [];
+  var svc = String(f["نوع الخدمة"] || "").trim();
+  var wt = String(f["نوع الشغل"] || "").trim();
+  if (BR_SERVICES[svc]) svc = BR_SERVICES[svc] + " (" + svc + ")";
+  if (svc) lines.push("الخدمة: " + svc + (wt ? " — " + wt : ""));
+  if (String(f["الاسم"] || "").trim()) lines.push("الاسم: " + f["الاسم"]);
+  if (String(f["وسيلة التواصل"] || "").trim()) lines.push("التواصل: " + f["وسيلة التواصل"]);
+  return lines.join("\n");
+}
+var BR_PDF_STYLE = "dark";
+function brPalette(mode){
+  var dark = (mode !== "light");
+  return {
+    dark: dark,
+    bg: dark ? "#0b0a09" : "#f2ede4",
+    ink: dark ? "#f2ede4" : "#0b0a09",
+    title: dark ? "#ffd25e" : "#0b0a09",
+    gold: "#ffd25e",
+    line: dark ? "rgba(255,210,94,.38)" : "#e0bd63",
+    muted: dark ? "rgba(242,237,228,.62)" : "#6f6a62",
+    mark: dark ? "#ffd25e" : "#b8912f"
+  };
+}
+function brSheetMeta(b){
+  var f = b.fields || {}, meta = [];
+  try { meta.push(new Date(b.ts).toLocaleDateString("ar-EG", {timeZone:"Africa/Cairo"})); } catch(e){ meta.push(brDate(b)); }
+  if (String(f["الاسم"] || "").trim()) meta.unshift(String(f["الاسم"]));
+  return meta.join(" — ");
+}
+function brSheetSections(b){
+  var pairs = brPairs(b);
+  var general = pairs.filter(function(p){ return p[0] === "نوع الخدمة" || p[0] === "نوع الشغل" || p[0] === "الاسم" || p[0] === "وسيلة التواصل"; });
+  var rest = pairs.filter(function(p){ return general.indexOf(p) < 0; });
+  return [{title:"بيانات البريف", rows:general}, {title:"تفاصيل البريف", rows:rest}];
+}
+/* The A4 sheet as a DOM block, used for both the image PDF and the print fallback. */
+function brSheetHtml(b, mode){
+  var c = brPalette(mode);
+  var rows = function(list){
+    return list.map(function(p){
+      return "<div style='display:flex;gap:16px;font-size:15px;line-height:1.9;margin-bottom:8px'>" +
+        "<span style='flex:0 0 34%;color:" + c.muted + "'>" + esc(p[0]) + "</span>" +
+        "<span style='flex:1 1 auto;color:" + c.ink + ";font-weight:600;white-space:pre-wrap'>" + esc(p[1]) + "</span></div>";
+    }).join("");
+  };
+  var body = brSheetSections(b).filter(function(g){ return g.rows.length; }).map(function(g){
+    return "<div style='border:1px solid " + c.line + ";border-radius:14px;padding:18px 22px;margin-bottom:18px'>" +
+      "<div style='font-size:16px;font-weight:700;color:" + c.title + ";border-bottom:1px solid " + c.line + ";padding-bottom:9px;margin-bottom:13px'>" + esc(g.title) + "</div>" +
+      rows(g.rows) + "</div>";
+  }).join("");
+  return "<div style='position:relative;width:794px;min-height:1123px;box-sizing:border-box;padding:56px 56px 72px;background:" + c.bg + ";color:" + c.ink + ";font-family:Alexandria,Tahoma,sans-serif;direction:rtl;text-align:right'>" +
+    "<div style='height:8px;background:" + c.gold + ";border-radius:4px;margin-bottom:28px'></div>" +
+    "<div style='font-size:30px;font-weight:700;color:" + c.title + ";line-height:1.5'>ملخص البريف</div>" +
+    "<div style='font-size:15px;color:" + c.muted + ";margin:6px 0 26px'>" + esc(brSheetMeta(b)) + "</div>" +
+    body +
+    "<div style='position:absolute;left:56px;bottom:44px;width:34px;height:34px;border:1px solid " + c.mark + ";border-radius:9px;color:" + c.mark + ";font-size:16px;font-weight:700;line-height:34px;text-align:center;direction:ltr'>M</div>" +
+    "</div>";
+}
+/* Printable document (fallback when the PDF libraries are unavailable). */
+function brPdfHtml(b, mode){
+  var c = brPalette(mode);
+  var css = "@page{size:A4;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}" +
+    "html,body{margin:0;padding:0;background:" + c.bg + "}";
+  return "<!doctype html><html dir='rtl' lang='ar'><head><meta charset='utf-8'><title>ملخص البريف</title>" +
+    "<link rel='stylesheet' href='/portfolio/fonts.css'><style>" + css + "</style></head><body>" +
+    brSheetHtml(b, mode).replace("min-height:1123px", "min-height:297mm").replace("width:794px", "width:210mm") +
+    "</body></html>";
+}
+function brFileName(b){
+  var n = String(((b.fields || {})["الاسم"]) || "").trim().replace(/[\\/:*?"<>|\n\r\t]+/g, " ").replace(/\s+/g, "-").replace(/^-+|-+$/g, "");
+  return "ملخص-البريف" + (n ? "-" + n : "") + ".pdf";
+}
+/* Build the PDF as a data URL (image of the sheet, so the Arabic renders exactly as designed). */
+function brPdfDataUrl(b, mode){
+  return new Promise(function(resolve, reject){
+    if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF){ reject(new Error("nolib")); return; }
+    var host = document.getElementById("br-sheet");
+    if (!host){ reject(new Error("nohost")); return; }
+    host.innerHTML = brSheetHtml(b, mode);
+    var c = brPalette(mode);
+    function shoot(){
+      window.html2canvas(host.firstChild, {scale: 2, backgroundColor: c.bg, logging: false, useCORS: true}).then(function(canvas){
+        if (!canvas || !canvas.width || !canvas.height){ reject(new Error("emptycanvas")); return; }
+        try {
+          var doc = new window.jspdf.jsPDF({unit: "mm", format: "a4", orientation: "portrait", compress: true});
+          doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+          resolve(doc.output("datauristring"));
+        } catch(e){ reject(e); }
+      }).catch(reject);
+    }
+    if (document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(shoot, 60); }); }
+    else { setTimeout(shoot, 300); }
+  });
+}
+function brDownloadPdf(b, btn){
+  var old = btn ? btn.textContent : "";
+  if (btn){ btn.disabled = true; btn.textContent = "بينزّل…"; }
+  function reset(msg){
+    if (!btn) return;
+    btn.disabled = false;
+    btn.textContent = msg || old;
+    setTimeout(function(){ btn.textContent = old; }, 1800);
+  }
+  brPdfDataUrl(b, BR_PDF_STYLE).then(function(url){
+    var a = document.createElement("a");
+    a.href = url; a.download = brFileName(b);
+    document.body.appendChild(a); a.click(); a.remove();
+    reset("اتنزّل ✓");
+  }).catch(function(){
+    reset("بيطبع…");
+    brPdf(b, BR_PDF_STYLE);
+  });
+}
+function brPdf(b, mode){
+  var html = brPdfHtml(b, mode);
+  var fr = document.createElement("iframe");
+  fr.setAttribute("aria-hidden", "true");
+  fr.style.cssText = "position:fixed;inset-inline-end:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+  document.body.appendChild(fr);
+  var w = fr.contentWindow;
+  w.document.open(); w.document.write(html); w.document.close();
+  setTimeout(function(){
+    try { w.focus(); w.print(); } catch(e) {}
+    setTimeout(function(){ if (fr.parentNode) fr.parentNode.removeChild(fr); }, 60000);
+  }, 400);
+}
+function brCopyTextToClipboard(text){
+  return new Promise(function(resolve){
+    var done = false;
+    function finish(ok){ if (done) return; done = true; resolve(!!ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      try {
+        navigator.clipboard.writeText(text).then(function(){ finish(true); }, function(){ finish(brCopyFallback(text)); });
+      } catch(e){ finish(brCopyFallback(text)); }
+      setTimeout(function(){ if (!done) finish(brCopyFallback(text)); }, 900);
+    } else {
+      finish(brCopyFallback(text));
+    }
+  });
+}
+function brCopyFallback(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;inset-inline-start:-9999px;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
 var BR_SERVICES = {"logo":"شعار / هوية بصرية","book":"غلاف كتاب","social":"تصميمات سوشيال ميديا","print":"مطبوعات","video":"مونتاج فيديو","shoot":"تصوير فيديو","presentation":"بريزنتشن وإنفوجرافيك"};
 async function loadBriefs(){
   var el = $("br-list");
@@ -715,7 +896,7 @@ async function loadBriefs(){
   try {
     var r = await api("/api/site/briefs", {headers: hdrs()});
     var rows = r.briefs || [];
-    el.innerHTML = rows.map(function(b){
+    el.innerHTML = rows.map(function(b, bi){
       var d = new Date(b.ts).toLocaleString("ar-EG", {timeZone:"Africa/Cairo"});
       var f = b.fields || {};
       var badge = b.emailed ? '<span class="br-badge br-ok">إيميل التنبيه اتبعت</span>' : '<span class="br-badge br-miss">إيميل التنبيه مش متأكد</span>';
@@ -726,7 +907,12 @@ async function loadBriefs(){
         if (k === "نوع الخدمة" && BR_SERVICES[v]) v = BR_SERVICES[v] + " (" + v + ")";
         return '<div class="br-f"><b>'+esc(k)+':</b>'+esc(v)+'</div>';
       }).join("");
-      return '<div class="hub-card"><div class="hub-row"><div><div><strong>'+head+'</strong>'+badge+'</div><div class="hub-muted">'+d+'</div></div></div><div class="br-fields">'+body+'</div></div>';
+      var acts = '<div class="br-acts">'+
+        '<button class="dv-btn dv-btn-line" type="button" data-br="copy" data-i="'+bi+'">نسخ</button>'+
+        '<button class="dv-btn dv-btn-line" type="button" data-br="summary" data-i="'+bi+'">نسخ الملخص</button>'+
+        '<button class="dv-btn dv-btn-line" type="button" data-br="pdf" data-i="'+bi+'">تحميل PDF</button>'+
+        '</div>';
+      return '<div class="hub-card"><div class="hub-row"><div><div><strong>'+head+'</strong>'+badge+'</div><div class="hub-muted">'+d+'</div></div></div><div class="br-fields">'+body+'</div>'+acts+'</div>';
     }).join("") || '<div class="hub-card hub-muted">مفيش بريفات محفوظة لسه.</div>';
     briefsLoaded = true;
   } catch(e) {
@@ -734,6 +920,20 @@ async function loadBriefs(){
   }
 }
 $("br-refresh").addEventListener("click", function(){ briefsLoaded = false; loadBriefs(); });
+$("br-list").addEventListener("click", function(ev){
+  var btn = ev.target && ev.target.closest ? ev.target.closest("[data-br]") : null;
+  if (!btn) return;
+  var b = BR_ROWS[parseInt(btn.getAttribute("data-i"), 10)];
+  if (!b) return;
+  var act = btn.getAttribute("data-br");
+  if (act === "pdf") { brDownloadPdf(b, btn); return; }
+  var text = act === "summary" ? brSummaryText(b) : brCopyText(b);
+  var old = btn.textContent;
+  brCopyTextToClipboard(text).then(function(ok){
+    btn.textContent = ok ? "اتنسخ ✓" : "مقدرتش أنسخ";
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  });
+});
 var ratingsLoaded = false;
 async function loadRatings(){
   var el = $("rt-list");
@@ -1035,6 +1235,8 @@ $("hub-publish").onclick = async function(){
 };
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="codes.js"></script>
 <script src="/portfolio/app/update-check.js" data-app="admin" data-name="MO Admin"></script>
 </body>
