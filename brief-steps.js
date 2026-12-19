@@ -39,6 +39,7 @@
       required: "لسه فاضل: {x}",
       summary: "ملخص البريف", again: "تعديل الإجابات",
       newBrief: "بريف جديد", lang: "EN",
+      copy: "نسخ الملخص", copied: "اتنسخ", pdf: "تنزيل ملخص PDF",
       pick: "اختار الخدمة…", pickOpen: "الخدمات", close: "اقفل القائمة",
       pickSub: "اضغط على الشريط، هتلاقي كل خدمات الموقع. اختار واحدة والأسئلة هتتبني عليها."
     },
@@ -51,6 +52,7 @@
       required: "Still missing: {x}",
       summary: "Brief summary", again: "Edit answers",
       newBrief: "New brief", lang: "عربي",
+      copy: "Copy the summary", copied: "Copied", pdf: "Download the summary (PDF)",
       pick: "Pick a service…", pickOpen: "Services", close: "Close the list",
       pickSub: "Tap the bar to see every service on the site. Pick one and the questions follow."
     }
@@ -672,6 +674,83 @@
     return out;
   }
 
+  function summaryText() {
+    var lines = [T("summary"), ""];
+    summaryRows().forEach(function (g) {
+      lines.push(g.title);
+      g.rows.forEach(function (r) { lines.push("• " + r); });
+      lines.push("");
+    });
+    return lines.join("\n").replace(/\n+$/, "");
+  }
+
+  function copySummary(btn) {
+    var txt = summaryText();
+    var old = btn.textContent;
+    function done() {
+      btn.textContent = T("copied");
+      setTimeout(function () { btn.textContent = old; }, 1800);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else { fallback(); }
+  }
+
+  function printSummary() {
+    var rows = summaryRows();
+    var ar = state.lang === "ar";
+    function esc(t) {
+      return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    var d = new Date();
+    var date = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var body = "";
+    rows.forEach(function (g) {
+      body += "<section><h2>" + esc(g.title) + "</h2>";
+      g.rows.forEach(function (r) {
+        var i = r.indexOf(": ");
+        var k = i > -1 ? r.slice(0, i) : r;
+        var v = i > -1 ? r.slice(i + 2) : "";
+        body += "<p><span class='k'>" + esc(k) + "</span><span class='v'>" + esc(v) + "</span></p>";
+      });
+      body += "</section>";
+    });
+    var css = "@page{size:A4;margin:14mm}" +
+      "body{font-family:Tahoma,'Segoe UI',system-ui,sans-serif;color:#0b1524;margin:0;line-height:1.85}" +
+      ".top{height:6px;background:#07294F;border-radius:3px;margin-bottom:18px}" +
+      "h1{font-size:22px;margin:0 0 4px;color:#030F22}" +
+      ".meta{font-size:11px;color:#5b6a7d;margin:0 0 18px}" +
+      "section{margin:0 0 14px;padding:12px 14px;border:1px solid #dfe6ef;border-radius:10px;break-inside:avoid}" +
+      "h2{font-size:12px;margin:0 0 8px;color:#0C3E77;letter-spacing:.3px}" +
+      "p{margin:0 0 6px;font-size:12px;display:flex;gap:8px}" +
+      ".k{color:#5b6a7d;min-width:38%;flex:0 0 auto}" +
+      ".v{color:#0b1524;font-weight:600}";
+    var html = "<!doctype html><html dir='" + (ar ? "rtl" : "ltr") + "' lang='" + (ar ? "ar" : "en") + "'><head><meta charset='utf-8'><title>" +
+      esc(T("summary")) + "</title><style>" + css + "</style></head><body><div class='top'></div><h1>" +
+      esc(T("summary")) + "</h1><p class='meta'>" + date + "</p>" + body + "</body></html>";
+    var fr = document.createElement("iframe");
+    fr.setAttribute("aria-hidden", "true");
+    fr.style.cssText = "position:fixed;inset-inline-end:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+    document.body.appendChild(fr);
+    var w = fr.contentWindow;
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(function () {
+      try { w.focus(); w.print(); } catch (e) {}
+      setTimeout(function () { if (fr.parentNode) fr.parentNode.removeChild(fr); }, 60000);
+    }, 350);
+  }
+
   function renderSummary() {
     host.appendChild(mk("h3", "bs-title", T("summary")));
     var box = mk("div", "bs-summary");
@@ -685,17 +764,21 @@
 
     var nav = mk("div", "bs-nav");
     var send = mk("button", "bs-btn primary", T("send")); send.type = "button";
+    var copy = mk("button", "bs-btn", T("copy")); copy.type = "button";
+    var pdf = mk("button", "bs-btn", T("pdf")); pdf.type = "button";
     var again = mk("button", "bs-btn", T("again")); again.type = "button";
     var fresh = mk("button", "bs-btn", T("newBrief")); fresh.type = "button";
     var status = mk("p", "bs-status");
     send.addEventListener("click", function () { sendBrief(send, status); });
+    copy.addEventListener("click", function () { copySummary(copy); });
+    pdf.addEventListener("click", printSummary);
     again.addEventListener("click", function () { state.step = 1; render(); });
     fresh.addEventListener("click", function () {
       state.answers = {}; state.step = 1;
       try { localStorage.removeItem(LS_KEY); } catch (e) {}
       render();
     });
-    nav.appendChild(send); nav.appendChild(again); nav.appendChild(fresh);
+    nav.appendChild(send); nav.appendChild(copy); nav.appendChild(pdf); nav.appendChild(again); nav.appendChild(fresh);
     host.appendChild(nav);
     host.appendChild(status);
   }
