@@ -85,3 +85,66 @@
 @media print {
   #pf-steps .bs-nav, #pf-steps .bs-lang, #pf-steps .bs-rail { display: none !important; }
 }
+
+/* ===== شريط اختيار الخدمة (بار بسهم + قائمة بكل الخدمات) ===== */
+#pf-steps .bs-select { position: relative; width: 100%; }
+#pf-steps .bs-select-bar {
+  width: 100%; display: flex; align-items: center; gap: 12px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; text-align: start;
+  padding: 14px 16px; border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .38) !important;
+  background: rgba(255, 255, 255, .10) !important;
+  color: #f4f4f4 !important;
+}
+#pf-steps .bs-select-bar:hover { background: rgba(255, 255, 255, .17) !important; border-color: rgba(255, 255, 255, .6) !important; }
+#pf-steps .bs-select-bar:focus-visible { outline: 2px solid #f4f4f4; outline-offset: 2px; }
+#pf-steps .bs-select-num {
+  flex: 0 0 auto; font-size: 12px; font-weight: 700; letter-spacing: .5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, .16); color: #f4f4f4 !important;
+}
+#pf-steps .bs-select-name { flex: 1 1 auto; min-width: 0; color: #f4f4f4 !important; }
+#pf-steps .bs-select-arrow {
+  flex: 0 0 auto; width: 10px; height: 10px; margin-inline-end: 4px;
+  border-right: 2px solid #f4f4f4; border-bottom: 2px solid #f4f4f4;
+  transform: rotate(45deg); transition: transform .18s;
+}
+#pf-steps .bs-select-bar[aria-expanded="true"] .bs-select-arrow { transform: rotate(-135deg); }
+
+#pf-steps .bs-select-panel {
+  position: relative; z-index: 5; margin-top: 8px; padding: 8px;
+  border-radius: 16px; max-height: 62vh; overflow-y: auto;
+  background: #0b1524 !important;
+  border: 1px solid rgba(255, 255, 255, .22) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  -webkit-overflow-scrolling: touch;
+}
+#pf-steps .bs-opt {
+  width: 100%; display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+  font: inherit; text-align: start; padding: 11px 12px; border-radius: 12px;
+  border: 1px solid transparent !important; background: transparent !important;
+  color: #f4f4f4 !important;
+}
+#pf-steps .bs-opt + .bs-opt { margin-top: 2px; }
+#pf-steps .bs-opt:hover { background: rgba(255, 255, 255, .12) !important; border-color: rgba(255, 255, 255, .18) !important; }
+#pf-steps .bs-opt:focus-visible { outline: 2px solid #f4f4f4; outline-offset: 1px; }
+#pf-steps .bs-opt.on { background: #f4f4f4 !important; border-color: #f4f4f4 !important; }
+#pf-steps .bs-opt-num {
+  flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding-top: 2px;
+  opacity: .65; color: #f4f4f4 !important;
+}
+#pf-steps .bs-opt-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#pf-steps .bs-opt-name { font-size: 14px; font-weight: 600; line-height: 1.4; color: #f4f4f4 !important; }
+#pf-steps .bs-opt-desc { font-size: 12px; line-height: 1.6; opacity: .68; color: #f4f4f4 !important; }
+#pf-steps .bs-opt.on .bs-opt-name { color: #111 !important; }
+#pf-steps .bs-opt.on .bs-opt-desc { color: #333 !important; opacity: 1; }
+#pf-steps .bs-opt.on .bs-opt-num { color: #111 !important; opacity: .6; }
+
+@media (max-width: 430px) {
+  #pf-steps .bs-select-bar { font-size: 14px; padding: 13px 14px; gap: 10px; }
+  #pf-steps .bs-select-panel { max-height: 58vh; padding: 6px; }
+  #pf-steps .bs-opt { padding: 10px; }
+  #pf-steps .bs-opt-name { font-size: 13.5px; }
+  #pf-steps .bs-opt-desc { font-size: 11.5px; }
+  #pf-steps .bs-chip { font-size: 12.5px; padding: 8px 13px; }
+}
