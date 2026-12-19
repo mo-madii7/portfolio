@@ -3,16 +3,18 @@
 #pf-steps * { box-sizing: border-box; }
 
 #pf-steps .bs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-#pf-steps .bs-count { font-size: 12px; opacity: .75; letter-spacing: .5px; }
+#pf-steps .bs-count { font-size: 12px; opacity: .85; letter-spacing: .5px; color: #f4f4f4; }
 
 #pf-steps .bs-lang {
   font: inherit; font-size: 12px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
-  border: 1px solid currentColor; background: transparent; color: inherit; opacity: .85;
+  border: 1px solid rgba(255, 255, 255, .4) !important;
+  background: rgba(255, 255, 255, .07) !important;
+  color: #f4f4f4 !important;
 }
 #pf-steps .bs-lang:hover { opacity: 1; }
 
 #pf-steps .bs-rail { display: flex; gap: 6px; margin: 6px 0 18px; }
-#pf-steps .bs-dot { height: 3px; flex: 1 1 0; border-radius: 999px; background: currentColor; opacity: .22; }
+#pf-steps .bs-dot { height: 3px; flex: 1 1 0; border-radius: 999px; background: #f4f4f4; opacity: .22; }
 #pf-steps .bs-dot.done { opacity: .55; }
 #pf-steps .bs-dot.cur { opacity: .95; }
 
@@ -26,9 +28,9 @@
 
 #pf-steps input[type="text"], #pf-steps textarea {
   width: 100%; font: inherit; font-size: 14px; padding: 12px 14px; border-radius: 14px;
-  border: 1px solid rgba(128, 128, 128, .45);
-  background: rgba(128, 128, 128, .14);
-  color: inherit;
+  border: 1px solid rgba(255, 255, 255, .3) !important;
+  background: rgba(255, 255, 255, .06) !important;
+  color: #f4f4f4 !important;
 }
 #pf-steps input[type="text"]::placeholder, #pf-steps textarea::placeholder { color: inherit; opacity: .55; }
 #pf-steps input[type="text"]:focus, #pf-steps textarea:focus {
@@ -40,15 +42,15 @@
 #pf-steps .bs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 #pf-steps .bs-chip {
   font: inherit; font-size: 13px; padding: 9px 15px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(128, 128, 128, .55);
-  background: rgba(128, 128, 128, .16);
-  color: inherit;
+  border: 1px solid rgba(255, 255, 255, .32) !important;
+  background: rgba(255, 255, 255, .07) !important;
+  color: #f4f4f4 !important;
   transition: background .15s, border-color .15s;
 }
-#pf-steps .bs-chip:hover { background: rgba(128, 128, 128, .3); border-color: currentColor; }
+#pf-steps .bs-chip:hover { background: rgba(255, 255, 255, .18) !important; border-color: rgba(255,255,255,.6) !important; }
 #pf-steps .bs-chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 #pf-steps .bs-chip[aria-pressed="true"] {
-  background: #111; color: #fff; border-color: #111; font-weight: 700;
+  background: #f4f4f4 !important; color: #111 !important; border-color: #f4f4f4 !important; font-weight: 700;
 }
 
 #pf-steps .bs-err { color: #e0564a; font-size: 13px; min-height: 18px; margin: 6px 0 0; }
@@ -56,20 +58,22 @@
 #pf-steps .bs-nav { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
 #pf-steps .bs-btn {
   font: inherit; font-size: 14px; padding: 12px 24px; border-radius: 999px; cursor: pointer;
-  border: 1px solid currentColor; background: transparent; color: inherit;
+  border: 1px solid rgba(255, 255, 255, .4) !important;
+  background: rgba(255, 255, 255, .07) !important;
+  color: #f4f4f4 !important;
 }
-#pf-steps .bs-btn:hover { background: rgba(128, 128, 128, .22); }
+#pf-steps .bs-btn:hover { background: rgba(255, 255, 255, .18) !important; }
 #pf-steps .bs-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-#pf-steps .bs-btn.primary { background: #111; color: #fff; border-color: #111; }
-#pf-steps .bs-btn.primary:hover { background: #000; }
+#pf-steps .bs-btn.primary { background: #f4f4f4 !important; color: #111 !important; border-color: #f4f4f4 !important; }
+#pf-steps .bs-btn.primary:hover { background: #fff !important; }
 #pf-steps .bs-btn[disabled] { opacity: .55; cursor: default; }
 
 #pf-steps .bs-summary { display: grid; gap: 14px; margin-top: 8px; }
 #pf-steps .bs-block {
   padding: 14px 16px; border-radius: 16px;
-  background: rgba(128, 128, 128, .14);
-  border: 1px solid rgba(128, 128, 128, .3);
-  color: inherit;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .18);
+  color: #f4f4f4;
 }
 #pf-steps .bs-block h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .4px; opacity: .7; font-weight: 600; }
 #pf-steps .bs-block p { margin: 0 0 6px; font-size: 14px; line-height: 1.7; }
