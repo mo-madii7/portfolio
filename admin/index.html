@@ -771,236 +771,85 @@ function brSheetSections(b){
   var rest = pairs.filter(function(p){ return general.indexOf(p) < 0; });
   return [{title:"بيانات البريف", rows:general}, {title:"تفاصيل البريف", rows:rest}];
 }
-/* =====================================================================
-   بريف العميل → PDF (A4، صفحات، بهوية الموقع)
-   بيحل تلات مشاكل: الرسم كله كان بيتكبس في صفحة واحدة (فالخط يطلع مضغوط
-   ومفلطح)، والفوتر كان مربع فيه حرف M بدل اللوجو، ومفيش اسم الموقع ولا هويته.
-   ===================================================================== */
-
-var BR_BRAND = {
-  mark: "/portfolio/images/mark-m.png",   /* علامة الموقع (images/mark-m.png) */
-  name: "Mo.Madii7",
-  owner: "محمد مديح — مصمم جرافيك",
-  siteText: "momadii7.github.io/portfolio",
-  docKind: "ملخص بريف عميل"
-};
-var BR_A4 = { w: 794, h: 1123, padX: 56, padT: 46, padB: 40, foot: 46 };
-
-function brArNum(n) {
-  return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
-}
-
-function brBrandHeader(c, first) {
-  if (!first) {
-    return "<div class='brh' style='display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:9px;border-bottom:1px solid " + c.line + "'>" +
-      "<div style='display:flex;align-items:center;gap:8px'>" +
-        "<img src='" + BR_BRAND.mark + "' style='width:20px;height:20px;display:block'>" +
-        "<span style='font-size:12px;font-weight:700;color:" + c.title + "'>" + BR_BRAND.name + "</span>" +
-      "</div>" +
-      "<span style='font-size:10.5px;color:" + c.muted + "'>" + BR_BRAND.docKind + "</span>" +
+/* The A4 sheet as a DOM block, used for both the image PDF and the print fallback. */
+function brSheetHtml(b, mode){
+  var c = brPalette(mode);
+  var rows = function(list){
+    return list.map(function(p){
+      return "<div style='display:flex;gap:16px;font-size:15px;line-height:1.9;margin-bottom:8px'>" +
+        "<span style='flex:0 0 34%;color:" + c.muted + "'>" + esc(p[0]) + "</span>" +
+        "<span style='flex:1 1 auto;color:" + c.ink + ";font-weight:600;white-space:pre-wrap'>" + esc(p[1]) + "</span></div>";
+    }).join("");
+  };
+  var body = brSheetSections(b).filter(function(g){ return g.rows.length; }).map(function(g){
+    return "<div style='border:1px solid " + c.line + ";border-radius:14px;padding:18px 22px;margin-bottom:18px'>" +
+      "<div style='font-size:16px;font-weight:700;color:" + c.title + ";border-bottom:1px solid " + c.line + ";padding-bottom:9px;margin-bottom:13px'>" + esc(g.title) + "</div>" +
+      rows(g.rows) + "</div>";
+  }).join("");
+  return "<div style='position:relative;width:794px;min-height:1123px;box-sizing:border-box;padding:56px 56px 72px;background:" + c.bg + ";color:" + c.ink + ";font-family:Alexandria,Tahoma,sans-serif;direction:rtl;text-align:right'>" +
+    "<div style='height:8px;background:" + c.gold + ";border-radius:4px;margin-bottom:28px'></div>" +
+    "<div style='font-size:30px;font-weight:700;color:" + c.title + ";line-height:1.5'>ملخص البريف</div>" +
+    "<div style='font-size:15px;color:" + c.muted + ";margin:6px 0 26px'>" + esc(brSheetMeta(b)) + "</div>" +
+    body +
+    "<div style='position:absolute;left:56px;bottom:44px;width:34px;height:34px;border:1px solid " + c.mark + ";border-radius:9px;color:" + c.mark + ";font-size:16px;font-weight:700;line-height:34px;text-align:center;direction:ltr'>M</div>" +
     "</div>";
-  }
-  return "<div class='brh' style='display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:2px solid " + c.gold + "'>" +
-    "<div style='display:flex;align-items:center;gap:12px'>" +
-      "<img src='" + BR_BRAND.mark + "' style='width:40px;height:40px;display:block'>" +
-      "<div>" +
-        "<div style='font-size:19px;font-weight:800;color:" + c.title + ";line-height:1.25'>" + BR_BRAND.name + "</div>" +
-        "<div style='font-size:11.5px;color:" + c.muted + ";margin-top:2px'>" + BR_BRAND.owner + "</div>" +
-      "</div>" +
-    "</div>" +
-    "<div style='text-align:left;font-size:10.5px;color:" + c.muted + ";line-height:1.7'>" +
-      BR_BRAND.siteText + "<br>" + BR_BRAND.docKind +
-    "</div>" +
-  "</div>";
 }
-
-function brFootHtml(c) {
-  return "<div class='brf' style='position:absolute;left:" + BR_A4.padX + "px;right:" + BR_A4.padX + "px;bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid " + c.line + ";font-size:10px;color:" + c.muted + "'>" +
-    "<span>" + BR_BRAND.name + " · " + BR_BRAND.siteText + "</span>" +
-    "<span class='brpgnum'></span>" +
-  "</div>";
-}
-
-function brRowEl(p, c) {
-  var d = document.createElement("div");
-  d.className = "brrow";
-  d.setAttribute("style", "display:flex;gap:16px;font-size:15px;line-height:1.85;margin-bottom:9px");
-  var k = document.createElement("span");
-  k.setAttribute("style", "flex:0 0 32%;color:" + c.muted + ";font-weight:500");
-  k.textContent = p[0];
-  var v = document.createElement("span");
-  v.setAttribute("style", "flex:1 1 auto;color:" + c.ink + ";font-weight:600;white-space:pre-wrap");
-  v.textContent = p[1];
-  d.appendChild(k); d.appendChild(v);
-  return d;
-}
-
-function brCardEl(title, cont, c) {
-  var card = document.createElement("div");
-  card.className = "brcard";
-  card.setAttribute("style", "border:1px solid " + c.line + ";border-radius:14px;padding:16px 22px;margin-bottom:16px");
-  var t = document.createElement("div");
-  t.setAttribute("style", "font-size:15px;font-weight:700;color:" + c.title + ";border-bottom:1px solid " + c.line + ";padding-bottom:9px;margin-bottom:12px");
-  t.textContent = title + (cont ? " — تابع" : "");
-  card.appendChild(t);
-  return card;
-}
-
-/* يبني صفحات A4 كعناصر DOM، وبيقيس المحتوى الحقيقي بعد كل صف
-   عشان مفيش صف يتقطع ومفيش حاجة تطلع بره الصفحة */
-function brLayout(b, mode) {
+/* Printable document (fallback when the PDF libraries are unavailable). */
+function brPdfHtml(b, mode){
   var c = brPalette(mode);
-  var host = document.getElementById("br-sheet");
-  if (!host) throw new Error("nohost");
-  host.innerHTML = "";
-  host.style.width = BR_A4.w + "px";
-
-  var groups = brSheetSections(b).filter(function (g) { return g.rows.length; });
-  var gi = 0, ri = 0, cont = false;
-  var pages = [];
-
-  function buildPage(first) {
-    var page = document.createElement("div");
-    page.className = "brpage";
-    page.setAttribute("style", "position:relative;width:" + BR_A4.w + "px;height:" + BR_A4.h + "px;box-sizing:border-box;padding:" + BR_A4.padT + "px " + BR_A4.padX + "px " + BR_A4.padB + "px;background:" + c.bg + ";color:" + c.ink + ";font-family:Alexandria,Tahoma,sans-serif;direction:rtl;text-align:right;overflow:hidden");
-    page.innerHTML = brBrandHeader(c, first) + "<div class='brc' style='overflow:hidden'></div>" + brFootHtml(c);
-    host.appendChild(page);
-    var content = page.querySelector(".brc");
-    var foot = page.querySelector(".brf");
-    var pr = page.getBoundingClientRect();
-    var contentTop = content.getBoundingClientRect().top - pr.top;
-    var footTop = foot.getBoundingClientRect().top - pr.top;
-    var h = Math.floor(footTop - 16 - contentTop);
-    if (first) {
-      var tb = document.createElement("div");
-      tb.setAttribute("style", "padding-top:16px");
-      tb.innerHTML = "<div style='font-size:27px;font-weight:800;color:" + c.title + ";line-height:1.4'>ملخص البريف</div>" +
-        "<div style='font-size:13px;color:" + c.muted + ";margin-top:5px'>" + esc(brSheetMeta(b)) + "</div>";
-      content.appendChild(tb);
-      h -= Math.ceil(tb.getBoundingClientRect().height);
-    }
-    content.style.height = Math.max(120, h) + "px";
-    return page;
-  }
-
-  var page = buildPage(true);
-  var content = page.querySelector(".brc");
-  var card = null;
-
-  while (gi < groups.length) {
-    var g = groups[gi];
-    if (!card) { card = brCardEl(g.title, cont, c); content.appendChild(card); }
-    var row = brRowEl(g.rows[ri], c);
-    card.appendChild(row);
-    var cRect = content.getBoundingClientRect();
-    var kRect = card.getBoundingClientRect();
-    var overflow = (kRect.bottom + 18 > cRect.bottom) || (content.scrollHeight > content.clientHeight + 1);
-    if (overflow) {
-      card.removeChild(row);
-      if (!card.querySelector(".brrow")) { content.removeChild(card); }
-      card = null;
-      pages.push(page);
-      page = buildPage(false);
-      content = page.querySelector(".brc");
-      continue;
-    }
-    ri++;
-    if (ri >= g.rows.length) { gi++; ri = 0; cont = false; card = null; }
-    else { cont = true; }
-  }
-  pages.push(page);
-
-  var total = pages.length;
-  pages.forEach(function (p, i) {
-    var n = p.querySelector(".brpgnum");
-    if (n) n.textContent = "صفحة " + brArNum(i + 1) + " من " + brArNum(total);
-  });
-  return pages;
-}
-
-/* نسخة الطباعة (fallback) — نفس الصفحات، نص حقيقي مش صورة */
-function brPdfHtml(b, mode) {
-  var c = brPalette(mode);
-  var pages = brLayout(b, mode);
   var css = "@page{size:A4;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}" +
-    "html,body{margin:0;padding:0;background:" + c.bg + "}" +
-    ".brpage{break-after:page;page-break-after:always}.brpage:last-child{break-after:auto;page-break-after:auto}";
+    "html,body{margin:0;padding:0;background:" + c.bg + "}";
   return "<!doctype html><html dir='rtl' lang='ar'><head><meta charset='utf-8'><title>ملخص البريف</title>" +
     "<link rel='stylesheet' href='/portfolio/fonts.css'><style>" + css + "</style></head><body>" +
-    pages.map(function (p) { return p.outerHTML; }).join("") +
+    brSheetHtml(b, mode).replace("min-height:1123px", "min-height:297mm").replace("width:794px", "width:210mm") +
     "</body></html>";
 }
-
-function brPreloadMark() {
-  return new Promise(function (resolve) {
-    var img = new Image();
-    img.onload = function () { resolve(true); };
-    img.onerror = function () { resolve(false); };
-    img.src = BR_BRAND.mark;
-  });
+function brFileName(b){
+  var n = String(((b.fields || {})["الاسم"]) || "").trim().replace(/[\\/:*?"<>|\n\r\t]+/g, " ").replace(/\s+/g, "-").replace(/^-+|-+$/g, "");
+  return "ملخص-البريف" + (n ? "-" + n : "") + ".pdf";
 }
-
-/* يحمّل أوزان الخط المستخدمة في الشيت قبل القياس
-   (لو الوزن مش محمّل، النص بياخد مقاس الخط البديل وبعدين يتغيّر، فتطلع الصفحة مقصوصة) */
-function brFontsReady() {
-  if (!document.fonts || !document.fonts.load) return Promise.resolve();
-  var sample = "ملخص البريف — كافيه نقطة abc 123";
-  var loads = ["500 15px Alexandria", "600 15px Alexandria", "700 15px Alexandria", "800 27px Alexandria", "400 13px Alexandria"].map(function (f) {
-    try { return document.fonts.load(f, sample); } catch (e) { return Promise.resolve(); }
-  });
-  return Promise.all(loads).then(function () { return document.fonts.ready; }).catch(function () {});
-}
-
-/* يبني الـPDF: صفحة A4 لكل صفحة، بمقاسها الطبيعي من غير أي كبس */
-function brPdfDataUrl(b, mode) {
-  return new Promise(function (resolve, reject) {
-    if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) { reject(new Error("nolib")); return; }
+/* Build the PDF as a data URL (image of the sheet, so the Arabic renders exactly as designed). */
+function brPdfDataUrl(b, mode){
+  return new Promise(function(resolve, reject){
+    if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF){ reject(new Error("nolib")); return; }
     var host = document.getElementById("br-sheet");
-    if (!host) { reject(new Error("nohost")); return; }
+    if (!host){ reject(new Error("nohost")); return; }
+    host.innerHTML = brSheetHtml(b, mode);
     var c = brPalette(mode);
-    var doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
-    function shoot() {
-      var pages = brLayout(b, mode);
-      var i = 0;
-      function next() {
-        if (i >= pages.length) { resolve(doc.output("datauristring")); return; }
-        html2canvas(pages[i], { scale: 2, backgroundColor: c.bg, logging: false, useCORS: true }).then(function (cv) {
-          if (!cv || !cv.width) { reject(new Error("emptycanvas")); return; }
-          if (i > 0) doc.addPage();
-          doc.addImage(cv.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297);
-          i++;
-          next();
-        }).catch(reject);
-      }
-      next();
+    function shoot(){
+      window.html2canvas(host.firstChild, {scale: 2, backgroundColor: c.bg, logging: false, useCORS: true}).then(function(canvas){
+        if (!canvas || !canvas.width || !canvas.height){ reject(new Error("emptycanvas")); return; }
+        try {
+          var doc = new window.jspdf.jsPDF({unit: "mm", format: "a4", orientation: "portrait", compress: true});
+          doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+          resolve(doc.output("datauristring"));
+        } catch(e){ reject(e); }
+      }).catch(reject);
     }
-    brPreloadMark().then(brFontsReady).then(function () {
-      setTimeout(shoot, 60);
-    });
+    if (document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(shoot, 60); }); }
+    else { setTimeout(shoot, 300); }
   });
 }
-
-function brDownloadPdf(b, btn) {
+function brDownloadPdf(b, btn){
   var old = btn ? btn.textContent : "";
-  if (btn) { btn.disabled = true; btn.textContent = "بينزّل…"; }
-  function reset(msg) {
+  if (btn){ btn.disabled = true; btn.textContent = "بينزّل…"; }
+  function reset(msg){
     if (!btn) return;
     btn.disabled = false;
     btn.textContent = msg || old;
-    setTimeout(function () { btn.textContent = old; }, 1800);
+    setTimeout(function(){ btn.textContent = old; }, 1800);
   }
-  brPdfDataUrl(b, BR_PDF_STYLE).then(function (url) {
+  brPdfDataUrl(b, BR_PDF_STYLE).then(function(url){
     var a = document.createElement("a");
     a.href = url; a.download = brFileName(b);
     document.body.appendChild(a); a.click(); a.remove();
     reset("اتنزّل ✓");
-  }).catch(function () {
+  }).catch(function(){
     reset("بيطبع…");
     brPdf(b, BR_PDF_STYLE);
   });
 }
-
-function brPdf(b, mode) {
+function brPdf(b, mode){
   var html = brPdfHtml(b, mode);
   var fr = document.createElement("iframe");
   fr.setAttribute("aria-hidden", "true");
@@ -1008,16 +857,11 @@ function brPdf(b, mode) {
   document.body.appendChild(fr);
   var w = fr.contentWindow;
   w.document.open(); w.document.write(html); w.document.close();
-  setTimeout(function () {
-    try { w.focus(); w.print(); } catch (e) {}
-    setTimeout(function () { if (fr.parentNode) fr.parentNode.removeChild(fr); }, 60000);
+  setTimeout(function(){
+    try { w.focus(); w.print(); } catch(e) {}
+    setTimeout(function(){ if (fr.parentNode) fr.parentNode.removeChild(fr); }, 60000);
   }, 400);
 }
-function brFileName(b){
-  var n = String(((b.fields || {})["الاسم"]) || "").trim().replace(/[\\/:*?"<>|\n\r\t]+/g, " ").replace(/\s+/g, "-").replace(/^-+|-+$/g, "");
-  return "ملخص-البريف" + (n ? "-" + n : "") + ".pdf";
-}
-
 function brCopyTextToClipboard(text){
   return new Promise(function(resolve){
     var done = false;
